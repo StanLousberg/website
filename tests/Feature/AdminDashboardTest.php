@@ -48,6 +48,36 @@ class AdminDashboardTest extends TestCase
             );
     }
 
+    public function test_admin_users_can_visit_the_admin_users_page(): void
+    {
+        Role::findOrCreate('admin');
+
+        $user = User::factory()->create();
+        $user->assignRole('admin');
+
+        $this->actingAs($user)
+            ->get(route('admin.users'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/Users')
+                ->where('auth.stage', 'admin')
+                ->where('auth.can.accessAdmin', true)
+            );
+    }
+
+    public function test_authenticated_non_admin_users_cannot_visit_the_admin_users_page(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('admin.users'))
+            ->assertForbidden()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Error')
+                ->where('status', 403)
+            );
+    }
+
     public function test_admin_users_receive_the_admin_navigation_flag(): void
     {
         Role::findOrCreate('admin');
