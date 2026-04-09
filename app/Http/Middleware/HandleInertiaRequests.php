@@ -3,11 +3,14 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Support\LocaleResolver;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    public function __construct(private LocaleResolver $localeResolver) {}
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -39,6 +42,7 @@ class HandleInertiaRequests extends Middleware
         /** @var User|null $user */
         $user = $request->user();
         $stage = $this->resolveAuthStage($user);
+        $currentLocale = $this->localeResolver->resolve($user);
 
         return [
             ...parent::share($request),
@@ -49,6 +53,10 @@ class HandleInertiaRequests extends Middleware
                 'can' => [
                     'accessAdmin' => $stage === 'admin',
                 ],
+            ],
+            'locale' => [
+                'current' => $currentLocale,
+                'fallback' => config('app.fallback_locale'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

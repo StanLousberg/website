@@ -14,8 +14,8 @@ import { request } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Log in to your account',
-        description: 'Enter your email and password below to log in',
+        title: 'pages.auth.login.layout_title',
+        description: 'pages.auth.login.layout_description',
     },
 });
 
@@ -27,7 +27,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Log in" />
+    <Head :title="$t('pages.auth.login.meta_title')" />
 
     <div
         v-if="status"
@@ -44,7 +44,7 @@ defineProps<{
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">{{ $t('forms.email_address') }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -53,21 +53,21 @@ defineProps<{
                     autofocus
                     :tabindex="1"
                     autocomplete="email"
-                    placeholder="email@example.com"
+                    :placeholder="$t('forms.email_placeholder')"
                 />
                 <InputError :message="errors.email" />
             </div>
 
             <div class="grid gap-2">
                 <div class="flex items-center justify-between">
-                    <Label for="password">Password</Label>
+                    <Label for="password">{{ $t('forms.password') }}</Label>
                     <TextLink
                         v-if="canResetPassword"
                         :href="request()"
                         class="text-sm"
                         :tabindex="5"
                     >
-                        Forgot password?
+                        {{ $t('pages.auth.login.forgot_password') }}
                     </TextLink>
                 </div>
                 <PasswordInput
@@ -76,7 +76,7 @@ defineProps<{
                     required
                     :tabindex="2"
                     autocomplete="current-password"
-                    placeholder="Password"
+                    :placeholder="$t('forms.password')"
                 />
                 <InputError :message="errors.password" />
             </div>
@@ -84,7 +84,7 @@ defineProps<{
             <div class="flex items-center justify-between">
                 <Label for="remember" class="flex items-center space-x-3">
                     <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Remember me</span>
+                    <span>{{ $t('pages.auth.login.remember_me') }}</span>
                 </Label>
             </div>
 
@@ -96,7 +96,7 @@ defineProps<{
                 data-test="login-button"
             >
                 <Spinner v-if="processing" />
-                Log in
+                {{ $t('auth.login') }}
             </Button>
         </div>
 
@@ -104,8 +104,8 @@ defineProps<{
             class="text-center text-sm text-muted-foreground"
             v-if="canRegister"
         >
-            Don't have an account?
-            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+            {{ $t('pages.auth.login.no_account') }}
+            <TextLink :href="register()" :tabindex="5">{{ $t('pages.auth.login.sign_up') }}</TextLink>
         </div>
     </Form>
 </template>

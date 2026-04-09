@@ -15,7 +15,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Dashboard',
+                title: 'pages.dashboard.breadcrumb',
                 href: dashboard(),
             },
         ],
@@ -24,41 +24,41 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Dashboard" />
+    <Head :title="$t('pages.dashboard.meta_title')" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <div class="flex flex-col gap-3 rounded-xl border border-sidebar-border/70 bg-background p-6 dark:border-sidebar-border">
-            <Badge variant="outline" class="w-fit">Authenticated</Badge>
+            <Badge variant="outline" class="w-fit">{{ $t('pages.dashboard.badge') }}</Badge>
             <Heading
-                title="User dashboard"
-                description="Deze omgeving is beschikbaar voor iedere ingelogde gebruiker."
+                :title="$t('pages.dashboard.title')"
+                :description="$t('pages.dashboard.description')"
             />
         </div>
 
         <div class="grid gap-4 lg:grid-cols-3">
             <Card>
                 <CardHeader>
-                    <CardTitle>Sessie actief</CardTitle>
+                    <CardTitle>{{ $t('pages.dashboard.cards.session.title') }}</CardTitle>
                     <CardDescription>
-                        Je bent succesvol aangemeld in het authenticated-gedeelte van de app.
+                        {{ $t('pages.dashboard.cards.session.description') }}
                     </CardDescription>
                 </CardHeader>
             </Card>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Gedeelde layout</CardTitle>
+                    <CardTitle>{{ $t('pages.dashboard.cards.layout.title') }}</CardTitle>
                     <CardDescription>
-                        Dit dashboard gebruikt dezelfde applicatie-layout als het admin dashboard.
+                        {{ $t('pages.dashboard.cards.layout.description') }}
                     </CardDescription>
                 </CardHeader>
             </Card>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Rolgebaseerde navigatie</CardTitle>
+                    <CardTitle>{{ $t('pages.dashboard.cards.navigation.title') }}</CardTitle>
                     <CardDescription>
-                        Alleen admins krijgen extra navigatie-items en toegang tot admin-routes.
+                        {{ $t('pages.dashboard.cards.navigation.description') }}
                     </CardDescription>
                 </CardHeader>
             </Card>
@@ -66,14 +66,13 @@ defineOptions({
 
         <Card class="border-dashed">
             <CardHeader>
-                <CardTitle>Toegangsmodel</CardTitle>
+                <CardTitle>{{ $t('pages.dashboard.access.title') }}</CardTitle>
                 <CardDescription>
-                    De applicatie kent nu drie stadia: unauthenticated, authenticated en admin.
+                    {{ $t('pages.dashboard.access.description') }}
                 </CardDescription>
             </CardHeader>
             <CardContent class="text-sm text-muted-foreground">
-                Bezoekers zonder sessie worden naar login gestuurd. Ingelogde gebruikers zien dit dashboard.
-                Gebruikers met de rol <code>admin</code> krijgen daarnaast toegang tot <code>/admin/dashboard</code>.
+                {{ $t('pages.dashboard.access.content') }}
             </CardContent>
         </Card>
     </div>

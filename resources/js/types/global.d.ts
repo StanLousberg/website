@@ -18,6 +18,10 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            locale: {
+                current: string;
+                fallback: string;
+            };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

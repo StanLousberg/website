@@ -28,6 +28,8 @@ class DashboardTest extends TestCase
             ->component('Dashboard')
             ->where('auth.stage', 'authenticated')
             ->where('auth.can.accessAdmin', false)
+            ->where('locale.current', config('app.locale'))
+            ->where('locale.fallback', config('app.fallback_locale'))
         );
     }
 }

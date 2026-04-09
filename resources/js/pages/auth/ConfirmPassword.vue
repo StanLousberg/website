@@ -9,15 +9,14 @@ import { store } from '@/routes/password/confirm';
 
 defineOptions({
     layout: {
-        title: 'Confirm your password',
-        description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
+        title: 'pages.auth.confirm_password.layout_title',
+        description: 'pages.auth.confirm_password.layout_description',
     },
 });
 </script>
 
 <template>
-    <Head title="Confirm password" />
+    <Head :title="$t('pages.auth.confirm_password.meta_title')" />
 
     <Form
         v-bind="store.form()"
@@ -26,7 +25,7 @@ defineOptions({
     >
         <div class="space-y-6">
             <div class="grid gap-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{{ $t('forms.password') }}</Label>
                 <PasswordInput
                     id="password"
                     name="password"
@@ -46,7 +45,7 @@ defineOptions({
                     data-test="confirm-password-button"
                 >
                     <Spinner v-if="processing" />
-                    Confirm password
+                    {{ $t('pages.auth.confirm_password.submit') }}
                 </Button>
             </div>
         </div>

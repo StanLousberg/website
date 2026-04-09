@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { trans } from "laravel-vue-i18n"
 import type { HTMLAttributes } from "vue"
 import { MoreHorizontal } from "lucide-vue-next"
 import { cn } from "@/lib/utils"
@@ -18,6 +19,6 @@ const props = defineProps<{
     <slot>
       <MoreHorizontal class="size-4" />
     </slot>
-    <span class="sr-only">More</span>
+    <span class="sr-only">{{ trans('common.more') }}</span>
   </span>
 </template>

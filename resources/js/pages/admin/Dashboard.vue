@@ -15,7 +15,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Admin',
+                title: 'pages.admin_dashboard.breadcrumb',
                 href: adminDashboard(),
             },
         ],
@@ -24,43 +24,43 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Admin dashboard" />
+    <Head :title="$t('pages.admin_dashboard.meta_title')" />
 
     <div class="flex flex-1 flex-col gap-6 p-4">
         <div class="rounded-xl border border-emerald-200 bg-linear-to-br from-emerald-50 via-background to-background p-6 dark:border-emerald-900/70 dark:from-emerald-950/30">
             <Badge class="mb-3 w-fit bg-emerald-600 text-white hover:bg-emerald-600">
-                Admin
+                {{ $t('pages.admin_dashboard.badge') }}
             </Badge>
             <Heading
-                title="Admin dashboard"
-                description="Deze pagina is alleen bereikbaar voor gebruikers met de admin-rol."
+                :title="$t('pages.admin_dashboard.title')"
+                :description="$t('pages.admin_dashboard.description')"
             />
         </div>
 
         <div class="grid gap-4 lg:grid-cols-3">
             <Card>
                 <CardHeader>
-                    <CardTitle>Rolbeveiliging</CardTitle>
+                    <CardTitle>{{ $t('pages.admin_dashboard.cards.security.title') }}</CardTitle>
                     <CardDescription>
-                        De route is afgeschermd met Spatie role middleware.
+                        {{ $t('pages.admin_dashboard.cards.security.description') }}
                     </CardDescription>
                 </CardHeader>
             </Card>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Gedeelde layout</CardTitle>
+                    <CardTitle>{{ $t('pages.admin_dashboard.cards.layout.title') }}</CardTitle>
                     <CardDescription>
-                        Het admin dashboard draait in exact dezelfde app-layout als het gewone dashboard.
+                        {{ $t('pages.admin_dashboard.cards.layout.description') }}
                     </CardDescription>
                 </CardHeader>
             </Card>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Zichtbare navigatie</CardTitle>
+                    <CardTitle>{{ $t('pages.admin_dashboard.cards.navigation.title') }}</CardTitle>
                     <CardDescription>
-                        Alleen admins zien de admin-link terug in de sidebar-navigatie.
+                        {{ $t('pages.admin_dashboard.cards.navigation.description') }}
                     </CardDescription>
                 </CardHeader>
             </Card>
@@ -68,14 +68,13 @@ defineOptions({
 
         <Card class="border-dashed">
             <CardHeader>
-                <CardTitle>Beheerzone</CardTitle>
+                <CardTitle>{{ $t('pages.admin_dashboard.zone.title') }}</CardTitle>
                 <CardDescription>
-                    Gebruik deze plek voor beheerfuncties, rapportages en gevoelige applicatie-instellingen.
+                    {{ $t('pages.admin_dashboard.zone.description') }}
                 </CardDescription>
             </CardHeader>
             <CardContent class="text-sm text-muted-foreground">
-                De eerste gebruiker uit de seeder krijgt automatisch de rol <code>admin</code>, zodat je direct
-                kunt inloggen en deze omgeving kunt gebruiken.
+                {{ $t('pages.admin_dashboard.zone.content') }}
             </CardContent>
         </Card>
     </div>

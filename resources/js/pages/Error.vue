@@ -9,38 +9,38 @@ const props = defineProps<{
     status: number;
 }>();
 
-const title = computed(() => {
+const titleKey = computed(() => {
     switch (props.status) {
         case 403:
-            return 'Geen toegang';
+            return 'pages.error.403.title';
         case 404:
-            return 'Pagina niet gevonden';
+            return 'pages.error.404.title';
         case 500:
-            return 'Er ging iets mis';
+            return 'pages.error.500.title';
         case 503:
-            return 'Tijdelijk niet beschikbaar';
+            return 'pages.error.503.title';
         default:
-            return 'Onverwachte fout';
+            return 'pages.error.default.title';
     }
 });
 
-const description = computed(() => {
+const descriptionKey = computed(() => {
     switch (props.status) {
         case 403:
-            return 'Je hebt geen toegang tot deze pagina.';
+            return 'pages.error.403.description';
         case 404:
-            return 'De pagina die je probeert te openen bestaat niet of is verplaatst.';
+            return 'pages.error.404.description';
         case 500:
-            return 'Er is een serverfout opgetreden. Probeer het opnieuw of ga terug naar een veilige plek.';
+            return 'pages.error.500.description';
         case 503:
-            return 'De applicatie is tijdelijk niet beschikbaar. Probeer het zo nog eens.';
+            return 'pages.error.503.description';
         default:
-            return 'Er is een onbekende fout opgetreden.';
+            return 'pages.error.default.description';
     }
 });
 
 const action = {
-    label: 'Home',
+    label: 'common.home',
     href: home(),
 };
 
@@ -50,7 +50,7 @@ const goBack = (): void => {
 </script>
 
 <template>
-    <Head :title="`${status} ${title}`" />
+    <Head :title="`${status} ${$t(titleKey)}`" />
 
     <div class="flex min-h-svh items-center justify-center bg-background px-6 py-12">
         <div class="w-full max-w-xl mx-auto">
@@ -66,7 +66,7 @@ const goBack = (): void => {
                                 {{ status }}
                             </h1>
                             <p class="text-sm font-medium text-muted-foreground">
-                                {{ title }}
+                                {{ $t(titleKey) }}
                             </p>
                         </div>
                     </div>
@@ -75,19 +75,19 @@ const goBack = (): void => {
                 <div class="space-y-6 px-6 py-6 sm:px-8">
                     <div class="space-y-3">
                         <p class="text-sm leading-6 text-muted-foreground">
-                            {{ description }}
+                            {{ $t(descriptionKey) }}
                         </p>
                     </div>
 
                     <div class="flex flex-col gap-3 sm:flex-row">
                         <Button as-child>
                             <Link :href="action.href">
-                                {{ action.label }}
+                                {{ $t(action.label) }}
                             </Link>
                         </Button>
 
                         <Button variant="outline" type="button" @click="goBack">
-                            Vorige pagina
+                            {{ $t('common.back') }}
                         </Button>
                     </div>
                 </div>

@@ -8,9 +8,8 @@ import { send } from '@/routes/verification';
 
 defineOptions({
     layout: {
-        title: 'Verify email',
-        description:
-            'Please verify your email address by clicking on the link we just emailed to you.',
+        title: 'pages.auth.verify_email.layout_title',
+        description: 'pages.auth.verify_email.layout_description',
     },
 });
 
@@ -20,14 +19,13 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Email verification" />
+    <Head :title="$t('pages.auth.verify_email.meta_title')" />
 
     <div
         v-if="status === 'verification-link-sent'"
         class="mb-4 text-center text-sm font-medium text-green-600"
     >
-        A new verification link has been sent to the email address you provided
-        during registration.
+        {{ $t('pages.auth.verify_email.verification_sent') }}
     </div>
 
     <Form
@@ -37,11 +35,11 @@ defineProps<{
     >
         <Button :disabled="processing" variant="secondary">
             <Spinner v-if="processing" />
-            Resend verification email
+            {{ $t('pages.auth.verify_email.resend') }}
         </Button>
 
         <TextLink :href="logout()" as="button" class="mx-auto block text-sm">
-            Log out
+            {{ $t('auth.logout') }}
         </TextLink>
     </Form>
 </template>

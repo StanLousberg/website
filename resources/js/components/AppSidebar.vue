@@ -21,7 +21,7 @@ import type { NavItem } from '@/types';
 const page = usePage();
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: 'navigation.dashboard',
         href: dashboard(),
         icon: LayoutGrid,
     },
@@ -31,7 +31,7 @@ const adminNavItems = computed<NavItem[]>(() =>
     page.props.auth.can.accessAdmin
         ? [
               {
-                  title: 'Dashboard',
+                  title: 'navigation.admin_dashboard',
                   href: adminDashboard(),
                   icon: LayoutDashboard,
               },
@@ -55,8 +55,8 @@ const adminNavItems = computed<NavItem[]>(() =>
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" label="Platform" />
-            <NavMain v-if="adminNavItems.length > 0" :items="adminNavItems" label="Admin" />
+            <NavMain :items="mainNavItems" label="navigation.platform" />
+            <NavMain v-if="adminNavItems.length > 0" :items="adminNavItems" label="navigation.admin" />
         </SidebarContent>
 
         <SidebarFooter>

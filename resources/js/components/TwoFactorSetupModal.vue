@@ -46,26 +46,26 @@ const pinInputContainerRef = useTemplateRef('pinInputContainerRef');
 const modalConfig = computed<TwoFactorConfigContent>(() => {
     if (props.twoFactorEnabled) {
         return {
-            title: 'Two-factor authentication enabled',
+            title: 'pages.security_settings.two_factor_modal.enabled_title',
             description:
-                'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: 'Close',
+                'pages.security_settings.two_factor_modal.enabled_description',
+            buttonText: 'common.close',
         };
     }
 
     if (showVerificationStep.value) {
         return {
-            title: 'Verify authentication code',
-            description: 'Enter the 6-digit code from your authenticator app',
-            buttonText: 'Continue',
+            title: 'pages.security_settings.two_factor_modal.verify_title',
+            description: 'pages.security_settings.two_factor_modal.verify_description',
+            buttonText: 'common.continue',
         };
     }
 
     return {
-        title: 'Enable two-factor authentication',
+        title: 'pages.security_settings.two_factor_modal.enable_title',
         description:
-            'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-        buttonText: 'Continue',
+            'pages.security_settings.two_factor_modal.enable_description',
+        buttonText: 'common.continue',
     };
 });
 
@@ -142,9 +142,9 @@ watch(
                         />
                     </div>
                 </div>
-                <DialogTitle>{{ modalConfig.title }}</DialogTitle>
+                <DialogTitle>{{ $t(modalConfig.title) }}</DialogTitle>
                 <DialogDescription class="text-center">
-                    {{ modalConfig.description }}
+                    {{ $t(modalConfig.description) }}
                 </DialogDescription>
             </DialogHeader>
 
@@ -186,7 +186,7 @@ watch(
 
                         <div class="flex w-full items-center space-x-5">
                             <Button class="w-full" @click="handleModalNextStep">
-                                {{ modalConfig.buttonText }}
+                                {{ $t(modalConfig.buttonText) }}
                             </Button>
                         </div>
 
@@ -197,7 +197,7 @@ watch(
                                 class="absolute inset-0 top-1/2 h-px w-full bg-border"
                             />
                             <span class="relative bg-card px-2 py-1"
-                                >or, enter the code manually</span
+                                >{{ $t('pages.security_settings.two_factor_modal.manual_entry') }}</span
                             >
                         </div>
 
@@ -278,14 +278,14 @@ watch(
                                     @click="showVerificationStep = false"
                                     :disabled="processing"
                                 >
-                                    Back
+                                    {{ $t('common.back') }}
                                 </Button>
                                 <Button
                                     type="submit"
                                     class="w-auto flex-1"
                                     :disabled="processing || code.length < 6"
                                 >
-                                    Confirm
+                                    {{ $t('common.confirm') }}
                                 </Button>
                             </div>
                         </div>
