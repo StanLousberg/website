@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutDashboard, LayoutGrid } from 'lucide-vue-next';
+import { Link, usePage } from '@inertiajs/vue3';
+import { LayoutDashboard, LayoutGrid } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
-import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
@@ -17,42 +16,28 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
-import { usePage } from '@inertiajs/vue3';
 import type { NavItem } from '@/types';
 
 const page = usePage();
-const mainNavItems = computed<NavItem[]>(() => {
-    const items: NavItem[] = [
-        {
-            title: 'Dashboard',
-            href: dashboard(),
-            icon: LayoutGrid,
-        },
-    ];
-
-    if (page.props.auth.can.accessAdmin) {
-        items.push({
-            title: 'Admin dashboard',
-            href: adminDashboard(),
-            icon: LayoutDashboard,
-        });
-    }
-
-    return items;
-});
-
-const footerNavItems: NavItem[] = [
+const mainNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
+        title: 'Dashboard',
+        href: dashboard(),
+        icon: LayoutGrid,
     },
 ];
+
+const adminNavItems = computed<NavItem[]>(() =>
+    page.props.auth.can.accessAdmin
+        ? [
+              {
+                  title: 'Dashboard',
+                  href: adminDashboard(),
+                  icon: LayoutDashboard,
+              },
+          ]
+        : [],
+);
 </script>
 
 <template>
@@ -70,11 +55,11 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :items="mainNavItems" label="Platform" />
+            <NavMain v-if="adminNavItems.length > 0" :items="adminNavItems" label="Admin" />
         </SidebarContent>
 
         <SidebarFooter>
-            <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>
     </Sidebar>

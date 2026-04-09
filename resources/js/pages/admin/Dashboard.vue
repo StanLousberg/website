@@ -15,7 +15,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Admin dashboard',
+                title: 'Admin',
                 href: adminDashboard(),
             },
         ],
