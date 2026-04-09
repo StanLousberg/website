@@ -24,7 +24,11 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('admin.dashboard'))
-            ->assertForbidden();
+            ->assertForbidden()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Error')
+                ->where('status', 403)
+            );
     }
 
     public function test_admin_users_can_visit_the_admin_dashboard(): void
