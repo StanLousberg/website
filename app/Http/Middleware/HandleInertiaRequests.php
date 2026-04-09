@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,13 +36,30 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        /** @var User|null $user */
+        $user = $request->user();
+        $stage = $this->resolveAuthStage($user);
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'stage' => $stage,
+                'can' => [
+                    'accessAdmin' => $stage === 'admin',
+                ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    private function resolveAuthStage(?User $user): string
+    {
+        if ($user === null) {
+            return 'unauthenticated';
+        }
+
+        return $user->hasRole('admin') ? 'admin' : 'authenticated';
     }
 }

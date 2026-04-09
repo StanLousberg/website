@@ -11,6 +11,10 @@ export type User = {
 
 export type Auth = {
     user: User;
+    stage: 'unauthenticated' | 'authenticated' | 'admin';
+    can: {
+        accessAdmin: boolean;
+    };
 };
 
 export type TwoFactorConfigContent = {
