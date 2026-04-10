@@ -28,6 +28,7 @@ type UserDetail = {
     lastSeen: string | null;
     lastSeenState: 'never' | 'recent' | null;
     twoFactorEnabled: boolean;
+    canDelete: boolean;
 };
 
 type RoleOption = {
@@ -287,7 +288,7 @@ watchEffect(() => {
                             </Button>
                         </Form>
 
-                        <Dialog>
+                        <Dialog v-if="user.canDelete">
                             <DialogTrigger as-child>
                                 <Button type="button" variant="destructive">
                                     {{ $t('pages.admin_user.danger.delete') }}
@@ -320,6 +321,10 @@ watchEffect(() => {
                                 </DialogFooter>
                             </DialogContent>
                         </Dialog>
+
+                        <Button v-else type="button" variant="destructive" disabled>
+                            {{ $t('pages.admin_user.danger.delete') }}
+                        </Button>
                     </div>
                 </section>
             </div>

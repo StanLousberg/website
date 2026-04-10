@@ -43,7 +43,7 @@ const roleTranslationKeys: Record<string, string> = {
     <Head :title="$t('pages.admin_users.meta_title')" />
 
     <div class="flex flex-1 flex-col gap-4 p-4">
-        <section class="rounded-xl border border-border/70 bg-card shadow-sm">
+        <section class="@container rounded-xl border border-border/70 bg-card shadow-sm">
             <div class="space-y-1 border-b border-border/70 p-4">
                 <div class="space-y-1">
                     <h2 class="text-sm font-semibold text-foreground">
@@ -77,7 +77,7 @@ const roleTranslationKeys: Record<string, string> = {
                 </div>
             </div>
 
-            <div class="divide-y divide-border/70 sm:hidden">
+            <div class="divide-y divide-border/70 @[700px]:hidden">
                 <div
                     v-for="user in users"
                     :key="`mobile-${user.id}`"
@@ -148,7 +148,7 @@ const roleTranslationKeys: Record<string, string> = {
                 </div>
             </div>
 
-            <div class="hidden overflow-x-auto sm:block">
+            <div class="hidden overflow-x-auto @[700px]:block">
                 <table class="w-full min-w-[700px] text-left text-sm">
                     <thead class="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
                         <tr>

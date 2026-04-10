@@ -268,6 +268,74 @@ class AdminDashboardTest extends TestCase
         ]);
     }
 
+    public function test_last_admin_cannot_be_deleted(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $admin))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $admin->id,
+        ]);
+    }
+
+    public function test_admin_can_be_deleted_when_another_admin_exists(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $secondAdmin = User::factory()->create();
+        $secondAdmin->assignRole('admin');
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $secondAdmin))
+            ->assertRedirect(route('admin.users'));
+
+        $this->assertDatabaseMissing('users', [
+            'id' => $secondAdmin->id,
+        ]);
+    }
+
+    public function test_last_admin_detail_page_shows_can_delete_as_false(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.show', $admin))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('user.canDelete', false)
+            );
+    }
+
+    public function test_user_detail_page_shows_can_delete_as_true_when_not_last_admin(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $secondAdmin = User::factory()->create();
+        $secondAdmin->assignRole('admin');
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.show', $secondAdmin))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('user.canDelete', true)
+            );
+    }
+
     public function test_admin_users_receive_the_admin_navigation_flag(): void
     {
         Role::findOrCreate('admin');

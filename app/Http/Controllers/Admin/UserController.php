@@ -93,6 +93,10 @@ class UserController extends Controller
      */
     public function destroy(Request $request, User $user): RedirectResponse
     {
+        if ($user->hasRole('admin') && User::role('admin')->count() <= 1) {
+            abort(403);
+        }
+
         $isCurrentUser = $request->user()?->is($user) ?? false;
 
         $user->delete();
@@ -135,6 +139,8 @@ class UserController extends Controller
 
         $role = $user->roles->first()?->name ?? 'gebruiker';
 
+        $isLastAdmin = $user->hasRole('admin') && User::role('admin')->count() <= 1;
+
         return [
             'id' => $user->id,
             'name' => $user->name,
@@ -144,6 +150,7 @@ class UserController extends Controller
             'lastSeen' => $lastSeen,
             'lastSeenState' => $lastSeenState,
             'twoFactorEnabled' => $user->two_factor_confirmed_at !== null,
+            'canDelete' => ! $isLastAdmin,
         ];
     }
 
