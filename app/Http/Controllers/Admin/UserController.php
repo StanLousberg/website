@@ -3,12 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UserUpdateRequest;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
@@ -16,6 +22,98 @@ class UserController extends Controller
      * Display the specified resource.
      */
     public function show(User $user): Response
+    {
+        return Inertia::render('admin/User', [
+            'user' => $this->userPayload($user),
+            'roles' => $this->roleOptions(),
+        ]);
+    }
+
+    /**
+     * Update the specified resource.
+     */
+    public function update(UserUpdateRequest $request, User $user): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        $user->fill([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+        ]);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $passwordChanged = filled($validated['password'] ?? null);
+
+        if ($passwordChanged) {
+            $user->password = $validated['password'];
+        }
+
+        $user->save();
+
+        if ($passwordChanged) {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
+
+        $role = Str::lower($validated['role']);
+
+        if ($role === 'gebruiker') {
+            $user->syncRoles([]);
+        } else {
+            $roleName = Role::query()
+                ->pluck('name')
+                ->first(static fn (string $name): bool => mb_strtolower($name) === $role);
+
+            if ($roleName !== null) {
+                $user->syncRoles([$roleName]);
+            }
+        }
+
+        return to_route('admin.users.show', $user);
+    }
+
+    /**
+     * Disable two-factor authentication for the specified user.
+     */
+    public function destroyTwoFactor(User $user): RedirectResponse
+    {
+        $user->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
+        ])->save();
+
+        return to_route('admin.users.show', $user);
+    }
+
+    /**
+     * Remove the specified resource.
+     */
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        $isCurrentUser = $request->user()?->is($user) ?? false;
+
+        $user->delete();
+
+        if ($isCurrentUser) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login');
+        }
+
+        return to_route('admin.users');
+    }
+
+    /**
+     * Build the detail payload for a user.
+     *
+     * @return array<string, bool|int|string|null>
+     */
+    private function userPayload(User $user): array
     {
         $hasLastSeenColumn = Schema::hasColumn('users', 'last_seen_at');
 
@@ -37,17 +135,43 @@ class UserController extends Controller
 
         $role = $user->roles->first()?->name ?? 'gebruiker';
 
-        return Inertia::render('admin/User', [
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $role,
-                'roleKey' => Str::lower($role),
-                'lastSeen' => $lastSeen,
-                'lastSeenState' => $lastSeenState,
-                'twoFactorEnabled' => $user->two_factor_confirmed_at !== null,
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $role,
+            'roleKey' => Str::lower($role),
+            'lastSeen' => $lastSeen,
+            'lastSeenState' => $lastSeenState,
+            'twoFactorEnabled' => $user->two_factor_confirmed_at !== null,
+        ];
+    }
+
+    /**
+     * Build the role options for the admin selector.
+     *
+     * @return array<int, array{key: string, label: string}>
+     */
+    private function roleOptions(): array
+    {
+        $roles = Role::query()
+            ->orderByRaw("CASE WHEN LOWER(name) = 'admin' THEN 0 ELSE 1 END")
+            ->orderBy('name')
+            ->get('name')
+            ->map(static fn (Role $role): array => [
+                'key' => Str::lower($role->name),
+                'label' => $role->name,
+            ])
+            ->filter(static fn (array $role): bool => $role['key'] !== 'gebruiker')
+            ->values()
+            ->all();
+
+        return [
+            [
+                'key' => 'gebruiker',
+                'label' => 'gebruiker',
             ],
-        ]);
+            ...$roles,
+        ];
     }
 }

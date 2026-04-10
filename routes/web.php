@@ -15,6 +15,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::inertia('admin', 'admin/Dashboard')->name('admin.dashboard');
         Route::get('admin/users', UsersController::class)->name('admin.users');
         Route::get('admin/users/{user}', [UserController::class, 'show'])->name('admin.users.show');
+        Route::patch('admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
+        Route::delete('admin/users/{user}', [UserController::class, 'destroy'])->name('admin.users.destroy');
+        Route::delete('admin/users/{user}/two-factor', [UserController::class, 'destroyTwoFactor'])->name('admin.users.two-factor.destroy');
     });
 });
 

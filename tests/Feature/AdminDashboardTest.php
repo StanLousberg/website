@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -107,6 +108,7 @@ class AdminDashboardTest extends TestCase
     public function test_admin_users_can_visit_an_admin_user_detail_page(): void
     {
         Role::findOrCreate('admin');
+        Role::findOrCreate('editor');
 
         $admin = User::factory()->create();
         $admin->assignRole('admin');
@@ -126,7 +128,144 @@ class AdminDashboardTest extends TestCase
                 ->where('user.email', 'detail@example.com')
                 ->where('user.role', 'gebruiker')
                 ->where('user.roleKey', 'gebruiker')
+                ->has('roles', 3)
+                ->where('roles.0.key', 'gebruiker')
+                ->where('roles.1.key', 'admin')
+                ->where('roles.2.key', 'editor')
             );
+    }
+
+    public function test_admin_users_can_update_a_managed_user(): void
+    {
+        Role::findOrCreate('admin');
+        Role::findOrCreate('editor');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $member = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.update', $member), [
+                'name' => 'Updated User',
+                'email' => 'updated@example.com',
+                'role' => 'editor',
+                'password' => 'new-password-123',
+                'password_confirmation' => 'new-password-123',
+            ])
+            ->assertRedirect(route('admin.users.show', $member));
+
+        $member->refresh();
+
+        $this->assertSame('Updated User', $member->name);
+        $this->assertSame('updated@example.com', $member->email);
+        $this->assertNull($member->email_verified_at);
+        $this->assertTrue($member->hasRole('editor'));
+        $this->assertTrue(password_verify('new-password-123', $member->password));
+    }
+
+    public function test_changing_a_managed_users_password_invalidates_their_sessions(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $member = User::factory()->create();
+
+        DB::table('sessions')->insert([
+            'id' => 'test-session-id',
+            'user_id' => $member->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'test',
+            'payload' => '',
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.update', $member), [
+                'name' => $member->name,
+                'email' => $member->email,
+                'role' => 'gebruiker',
+                'password' => 'new-password-123',
+                'password_confirmation' => 'new-password-123',
+            ])
+            ->assertRedirect(route('admin.users.show', $member));
+
+        $this->assertDatabaseMissing('sessions', [
+            'user_id' => $member->id,
+        ]);
+    }
+
+    public function test_updating_a_managed_user_without_password_preserves_their_sessions(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $member = User::factory()->create();
+
+        DB::table('sessions')->insert([
+            'id' => 'test-session-id',
+            'user_id' => $member->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'test',
+            'payload' => '',
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.update', $member), [
+                'name' => $member->name,
+                'email' => $member->email,
+                'role' => 'gebruiker',
+            ])
+            ->assertRedirect(route('admin.users.show', $member));
+
+        $this->assertDatabaseHas('sessions', [
+            'user_id' => $member->id,
+        ]);
+    }
+
+    public function test_admin_users_can_disable_two_factor_for_a_managed_user(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $member = User::factory()->withTwoFactor()->create();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.two-factor.destroy', $member))
+            ->assertRedirect(route('admin.users.show', $member));
+
+        $member->refresh();
+
+        $this->assertNull($member->two_factor_secret);
+        $this->assertNull($member->two_factor_recovery_codes);
+        $this->assertNull($member->two_factor_confirmed_at);
+    }
+
+    public function test_admin_users_can_delete_a_managed_user(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $member = User::factory()->create();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $member))
+            ->assertRedirect(route('admin.users'));
+
+        $this->assertDatabaseMissing('users', [
+            'id' => $member->id,
+        ]);
     }
 
     public function test_admin_users_receive_the_admin_navigation_flag(): void
