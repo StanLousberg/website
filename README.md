@@ -1,4 +1,4 @@
-# template
+# Template
 
 A Laravel application with Inertia.js + Vue 3, served via Laravel Sail (Docker).
 
@@ -14,7 +14,7 @@ No local PHP or Node installation is required — everything runs inside Docker.
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone [<repository-url>](https://github.com/StanLousberg/template)
 cd template
 ```
 
