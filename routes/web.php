@@ -13,6 +13,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::middleware('role:admin')->group(function () {
         Route::inertia('admin', 'admin/Dashboard')->name('admin.dashboard');
+        Route::inertia('admin/settings', 'admin/Settings')->name('admin.settings');
         Route::get('admin/users', UsersController::class)->name('admin.users');
         Route::post('admin/users', [UserController::class, 'store'])->name('admin.users.store');
         Route::get('admin/users/{user}', [UserController::class, 'show'])->name('admin.users.show');
