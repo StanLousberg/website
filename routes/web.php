@@ -14,6 +14,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::inertia('admin', 'admin/Dashboard')->name('admin.dashboard');
         Route::get('admin/users', UsersController::class)->name('admin.users');
+        Route::post('admin/users', [UserController::class, 'store'])->name('admin.users.store');
         Route::get('admin/users/{user}', [UserController::class, 'show'])->name('admin.users.show');
         Route::patch('admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
         Route::delete('admin/users/{user}', [UserController::class, 'destroy'])->name('admin.users.destroy');

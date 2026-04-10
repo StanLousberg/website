@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UserStoreRequest;
 use App\Http\Requests\Admin\UserUpdateRequest;
 use App\Models\User;
 use Carbon\Carbon;
@@ -18,6 +19,34 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    /**
+     * Store a newly created resource.
+     */
+    public function store(UserStoreRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+        ]);
+
+        $role = Str::lower($validated['role']);
+
+        if ($role !== 'gebruiker') {
+            $roleName = Role::query()
+                ->pluck('name')
+                ->first(static fn (string $name): bool => mb_strtolower($name) === $role);
+
+            if ($roleName !== null) {
+                $user->syncRoles([$roleName]);
+            }
+        }
+
+        return to_route('admin.users.show', $user);
+    }
+
     /**
      * Display the specified resource.
      */

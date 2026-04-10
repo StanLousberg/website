@@ -63,11 +63,11 @@ watchEffect(() => {
         breadcrumbs: [
             {
                 title: 'pages.admin_user.breadcrumb_back',
-                href: adminUsers(),
+                href: adminUsers.url(),
             },
             {
                 title: props.user.name,
-                href: adminUserShow(props.user.id),
+                href: adminUserShow.url(props.user.id),
             },
         ],
     });

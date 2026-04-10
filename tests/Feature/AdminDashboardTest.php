@@ -72,24 +72,201 @@ class AdminDashboardTest extends TestCase
                 ->component('admin/Users')
                 ->where('auth.stage', 'admin')
                 ->where('auth.can.accessAdmin', true)
-                ->has('users', 2)
-                ->where('users.0.id', $admin->id)
-                ->where('users.0.name', 'Admin User')
-                ->where('users.0.email', 'admin@example.com')
-                ->where('users.0.role', 'admin')
-                ->where('users.0.roleKey', 'admin')
-                ->where('users.0.lastSeen', null)
-                ->where('users.0.lastSeenState', 'recent')
-                ->where('users.0.twoFactorEnabled', true)
-                ->where('users.1.id', $member->id)
-                ->where('users.1.name', 'Member User')
-                ->where('users.1.email', 'member@example.com')
-                ->where('users.1.role', 'gebruiker')
-                ->where('users.1.roleKey', 'gebruiker')
-                ->where('users.1.lastSeen', null)
-                ->where('users.1.lastSeenState', 'never')
-                ->where('users.1.twoFactorEnabled', false)
+                ->has('users.data', 2)
+                ->where('users.data.0.id', $admin->id)
+                ->where('users.data.0.name', 'Admin User')
+                ->where('users.data.0.email', 'admin@example.com')
+                ->where('users.data.0.role', 'admin')
+                ->where('users.data.0.roleKey', 'admin')
+                ->where('users.data.0.lastSeen', null)
+                ->where('users.data.0.lastSeenState', 'recent')
+                ->where('users.data.0.twoFactorEnabled', true)
+                ->where('users.data.1.id', $member->id)
+                ->where('users.data.1.name', 'Member User')
+                ->where('users.data.1.email', 'member@example.com')
+                ->where('users.data.1.role', 'gebruiker')
+                ->where('users.data.1.roleKey', 'gebruiker')
+                ->where('users.data.1.lastSeen', null)
+                ->where('users.data.1.lastSeenState', 'never')
+                ->where('users.data.1.twoFactorEnabled', false)
+                ->has('roles')
+                ->has('filters')
             );
+    }
+
+    public function test_admin_can_search_users_by_name(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create(['name' => 'Admin User']);
+        $admin->assignRole('admin');
+
+        User::factory()->create(['name' => 'John Doe', 'email' => 'john@example.com']);
+        User::factory()->create(['name' => 'Jane Smith', 'email' => 'jane@example.com']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users', ['search' => 'John']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.name', 'John Doe')
+                ->where('filters.search', 'John')
+            );
+    }
+
+    public function test_admin_can_search_users_by_email(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        User::factory()->create(['name' => 'John Doe', 'email' => 'john@example.com']);
+        User::factory()->create(['name' => 'Jane Smith', 'email' => 'jane@example.com']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users', ['search' => 'jane@']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.email', 'jane@example.com')
+            );
+    }
+
+    public function test_admin_can_filter_users_by_role(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        User::factory()->create(['email' => 'member@example.com']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users', ['role' => 'admin']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.roleKey', 'admin')
+                ->where('filters.role', 'admin')
+            );
+    }
+
+    public function test_admin_can_filter_users_with_no_role(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        User::factory()->create(['email' => 'member@example.com']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users', ['role' => 'gebruiker']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.roleKey', 'gebruiker')
+            );
+    }
+
+    public function test_admin_can_filter_users_by_two_factor_status(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        User::factory()->withTwoFactor()->create(['email' => 'secure@example.com']);
+        User::factory()->create(['email' => 'plain@example.com']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users', ['twoFactor' => 'enabled']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.twoFactorEnabled', true)
+                ->where('filters.twoFactor', 'enabled')
+            );
+    }
+
+    public function test_admin_users_page_returns_empty_list_when_no_matches(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $this->actingAs($admin)
+            ->get(route('admin.users', ['search' => 'nonexistent-xyz-user']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 0)
+            );
+    }
+
+    public function test_admin_can_store_a_new_user(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'New User',
+                'email' => 'newuser@example.com',
+                'role' => 'gebruiker',
+                'password' => 'password-123!',
+                'password_confirmation' => 'password-123!',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('users', [
+            'name' => 'New User',
+            'email' => 'newuser@example.com',
+        ]);
+    }
+
+    public function test_admin_can_store_a_new_user_with_a_role(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'New Admin',
+                'email' => 'newadmin@example.com',
+                'role' => 'admin',
+                'password' => 'password-123!',
+                'password_confirmation' => 'password-123!',
+            ])
+            ->assertRedirect();
+
+        $newUser = User::query()->where('email', 'newadmin@example.com')->firstOrFail();
+        $this->assertTrue($newUser->hasRole('admin'));
+    }
+
+    public function test_admin_cannot_store_user_with_duplicate_email(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        User::factory()->create(['email' => 'taken@example.com']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'Duplicate',
+                'email' => 'taken@example.com',
+                'role' => 'gebruiker',
+                'password' => 'password-123!',
+                'password_confirmation' => 'password-123!',
+            ])
+            ->assertSessionHasErrors('email');
     }
 
     public function test_authenticated_non_admin_users_cannot_visit_the_admin_users_page(): void
