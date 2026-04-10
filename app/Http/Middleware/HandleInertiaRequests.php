@@ -2,10 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AppSetting;
 use App\Models\User;
 use App\Support\LocaleResolver;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Laravel\Fortify\Features;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -42,7 +44,14 @@ class HandleInertiaRequests extends Middleware
         /** @var User|null $user */
         $user = $request->user();
         $stage = $this->resolveAuthStage($user);
-        $currentLocale = $this->localeResolver->resolve($user);
+        $currentLocale = $this->localeResolver->resolve($user, $request);
+        $availableLocales = config('app.available_locales', []);
+        $defaultLocale = AppSetting::get('default_locale');
+        $registrationEnabled = AppSetting::get('registration_enabled', '1') === '1';
+
+        $showPicker = $user === null
+            && $defaultLocale === null
+            && ! $request->hasCookie('guest_locale');
 
         return [
             ...parent::share($request),
@@ -52,11 +61,14 @@ class HandleInertiaRequests extends Middleware
                 'stage' => $stage,
                 'can' => [
                     'accessAdmin' => $stage === 'admin',
+                    'register' => $registrationEnabled && Features::enabled(Features::registration()),
                 ],
             ],
             'locale' => [
                 'current' => $currentLocale,
                 'fallback' => config('app.fallback_locale'),
+                'available' => $availableLocales,
+                'showPicker' => $showPicker,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

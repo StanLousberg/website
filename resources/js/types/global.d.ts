@@ -21,6 +21,8 @@ declare module '@inertiajs/core' {
             locale: {
                 current: string;
                 fallback: string;
+                available: string[];
+                showPicker: boolean;
             };
             sidebarOpen: boolean;
             [key: string]: unknown;

@@ -27,6 +27,7 @@ defineOptions({
         v-slot="{ errors, processing }"
         class="flex flex-col gap-6"
     >
+        <input type="hidden" name="locale" :value="$page.props.locale.current" />
         <div class="grid gap-6">
             <div class="grid gap-2">
                 <Label for="name">{{ $t('forms.name') }}</Label>

@@ -22,7 +22,6 @@ defineOptions({
 defineProps<{
     status?: string;
     canResetPassword: boolean;
-    canRegister: boolean;
 }>();
 </script>
 
@@ -102,7 +101,7 @@ defineProps<{
 
         <div
             class="text-center text-sm text-muted-foreground"
-            v-if="canRegister"
+            v-if="$page.props.auth.can.register"
         >
             {{ $t('pages.auth.login.no_account') }}
             <TextLink :href="register()" :tabindex="5">{{ $t('pages.auth.login.sign_up') }}</TextLink>

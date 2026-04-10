@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AppSetting;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -36,6 +37,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $admin->assignRole('admin');
+
+        AppSetting::set('default_locale', 'nl');
+        AppSetting::set('registration_enabled', '1');
 
         // User::factory(10)->create();
     }

@@ -18,7 +18,7 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        app()->setLocale($this->localeResolver->resolve($request->user()));
+        app()->setLocale($this->localeResolver->resolve($request->user(), $request));
 
         return $next($request);
     }
