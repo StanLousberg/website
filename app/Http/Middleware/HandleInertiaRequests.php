@@ -53,6 +53,8 @@ class HandleInertiaRequests extends Middleware
             && $defaultLocale === null
             && ! $request->hasCookie('guest_locale');
 
+        $showCookieConsent = ! $request->hasCookie('cookie_consent');
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -70,6 +72,7 @@ class HandleInertiaRequests extends Middleware
                 'available' => $availableLocales,
                 'showPicker' => $showPicker,
             ],
+            'showCookieConsent' => $showCookieConsent,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

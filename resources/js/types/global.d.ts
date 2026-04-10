@@ -24,6 +24,7 @@ declare module '@inertiajs/core' {
                 available: string[];
                 showPicker: boolean;
             };
+            showCookieConsent: boolean;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { dashboard, login, register } from '@/routes';
+import CookieConsentOverlay from '@/components/CookieConsentOverlay.vue';
 import LanguagePickerModal from '@/components/LanguagePickerModal.vue';
 </script>
 
@@ -442,4 +443,5 @@ import LanguagePickerModal from '@/components/LanguagePickerModal.vue';
         <div class="hidden h-14.5 lg:block"></div>
     </div>
     <LanguagePickerModal />
+    <CookieConsentOverlay />
 </template>

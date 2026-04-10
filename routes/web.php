@@ -4,12 +4,14 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UsersController;
+use App\Http\Controllers\CookieConsentController;
 use App\Http\Controllers\GuestLocaleController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::post('locale', GuestLocaleController::class)->name('locale.store');
+Route::post('cookie-consent', CookieConsentController::class)->name('cookie-consent.store');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
