@@ -51,26 +51,26 @@ docker run --rm \
 ### 4. Start Sail
 
 ```bash
-vendor/bin/sail up -d --build
+./vendor/bin/sail up -d --build
 ```
 
 ### 5. Generate the application key
 
 ```bash
-vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan key:generate
 ```
 
 ### 6. Run migrations and seed the database
 
 ```bash
-vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail artisan migrate --seed
 ```
 
 ### 7. Build frontend assets
 
 ```bash
-vendor/bin/sail npm install
-vendor/bin/sail npm run build
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run build
 ```
 
 ## Accessing the application
@@ -108,17 +108,17 @@ MAIL_PORT=1025
 Run the Vite dev server for hot module replacement:
 
 ```bash
-vendor/bin/sail npm run dev
+./vendor/bin/sail npm run dev
 ```
 
 Or start all services (PHP server, queue worker, Vite) in one command:
 
 ```bash
-vendor/bin/sail composer run dev
+./vendor/bin/sail composer run dev
 ```
 
 ## Running tests
 
 ```bash
-vendor/bin/sail artisan test --compact
+./vendor/bin/sail artisan test --compact
 ```
