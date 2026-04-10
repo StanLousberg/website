@@ -14,7 +14,7 @@ No local PHP or Node installation is required — everything runs inside Docker.
 ### 1. Clone the repository
 
 ```bash
-git clone [<repository-url>](https://github.com/StanLousberg/template)
+git clone https://github.com/StanLousberg/template
 cd template
 ```
 
