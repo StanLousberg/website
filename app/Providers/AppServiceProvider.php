@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -46,5 +49,15 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+
+        Event::listen(Login::class, function (Login $event): void {
+            if (! Schema::hasColumn('users', 'last_seen_at')) {
+                return;
+            }
+
+            $event->user->forceFill([
+                'last_seen_at' => now(),
+            ])->saveQuietly();
+        });
     }
 }

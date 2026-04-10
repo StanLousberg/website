@@ -52,16 +52,42 @@ class AdminDashboardTest extends TestCase
     {
         Role::findOrCreate('admin');
 
-        $user = User::factory()->create();
-        $user->assignRole('admin');
+        $member = User::factory()->unverified()->create([
+            'name' => 'Member User',
+            'email' => 'member@example.com',
+        ]);
 
-        $this->actingAs($user)
+        $admin = User::factory()->withTwoFactor()->create([
+            'name' => 'Admin User',
+            'email' => 'admin@example.com',
+            'last_seen_at' => now(),
+        ]);
+        $admin->assignRole('admin');
+
+        $this->actingAs($admin)
             ->get(route('admin.users'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/Users')
                 ->where('auth.stage', 'admin')
                 ->where('auth.can.accessAdmin', true)
+                ->has('users', 2)
+                ->where('users.0.id', $admin->id)
+                ->where('users.0.name', 'Admin User')
+                ->where('users.0.email', 'admin@example.com')
+                ->where('users.0.role', 'admin')
+                ->where('users.0.roleKey', 'admin')
+                ->where('users.0.lastSeen', null)
+                ->where('users.0.lastSeenState', 'recent')
+                ->where('users.0.twoFactorEnabled', true)
+                ->where('users.1.id', $member->id)
+                ->where('users.1.name', 'Member User')
+                ->where('users.1.email', 'member@example.com')
+                ->where('users.1.role', 'gebruiker')
+                ->where('users.1.roleKey', 'gebruiker')
+                ->where('users.1.lastSeen', null)
+                ->where('users.1.lastSeenState', 'never')
+                ->where('users.1.twoFactorEnabled', false)
             );
     }
 

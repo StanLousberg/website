@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\UsersController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -10,8 +11,8 @@ Route::inertia('/', 'Welcome', [
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::middleware('role:admin')->group(function () {
-        Route::inertia('admin/dashboard', 'admin/Dashboard')->name('admin.dashboard');
-        Route::inertia('admin/users', 'admin/Users')->name('admin.users');
+        Route::inertia('admin', 'admin/Dashboard')->name('admin.dashboard');
+        Route::get('admin/users', UsersController::class)->name('admin.users');
     });
 });
 
