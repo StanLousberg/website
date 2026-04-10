@@ -1,8 +1,110 @@
 # template
 
+A Laravel application with Inertia.js + Vue 3, served via Laravel Sail (Docker).
+
+## Requirements
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine on Linux)
+- Git
+
+No local PHP or Node installation is required — everything runs inside Docker.
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd template
+```
+
+### 2. Copy the environment file
+
+```bash
+cp .env.example .env
+```
+
+Then open `.env` and update the database section to use MySQL (required for Sail):
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
+```
+
+### 3. Install Composer dependencies
+
+Use Docker to install dependencies without needing a local PHP installation:
+
+```bash
+docker run --rm \
+    -u "$(id -u):$(id -g)" \
+    -v "$(pwd):/var/www/html" \
+    -w /var/www/html \
+    laravelsail/php83-composer:latest \
+    composer install --ignore-platform-reqs
+```
+
+### 4. Start Sail
+
+```bash
+vendor/bin/sail up -d
+```
+
+### 5. Generate the application key
+
+```bash
+vendor/bin/sail artisan key:generate
+```
+
+### 6. Run migrations and seed the database
+
+```bash
+vendor/bin/sail artisan migrate --seed
+```
+
+### 7. Build frontend assets
+
+```bash
+vendor/bin/sail npm install
+vendor/bin/sail npm run build
+```
+
+## Accessing the application
+
+Open [http://localhost](http://localhost) in your browser.
+
 ## Default login
 
 After seeding the database you can log in with the default admin user:
 
-- Email: `admin@example.com`
-- Password: `password`
+- **Email:** `admin@example.com`
+- **Password:** `password`
+
+A regular (non-admin) test user is also created:
+
+- **Email:** `test@example.com`
+- **Password:** `password`
+
+## Development
+
+Run the Vite dev server for hot module replacement:
+
+```bash
+vendor/bin/sail npm run dev
+```
+
+Or start all services (PHP server, queue worker, Vite) in one command:
+
+```bash
+vendor/bin/sail composer run dev
+```
+
+## Running tests
+
+```bash
+vendor/bin/sail artisan test --compact
+```
