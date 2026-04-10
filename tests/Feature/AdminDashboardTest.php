@@ -46,6 +46,45 @@ class AdminDashboardTest extends TestCase
                 ->component('admin/Dashboard')
                 ->where('auth.stage', 'admin')
                 ->where('auth.can.accessAdmin', true)
+                ->has('userStats.totalUsers')
+                ->has('userStats.activeUsers')
+                ->has('userStats.twoFactorPercentage')
+                ->has('userStats.newUsersLastWeek')
+                ->has('userStats.usersByLocale')
+                ->has('userStats.userGrowthChart.labels')
+                ->has('userStats.userGrowthChart.totalUsers')
+                ->has('userStats.userGrowthChart.activeUsers')
+                ->has('userStats.userGrowthChart.newUsers')
+            );
+    }
+
+    public function test_admin_dashboard_returns_correct_user_stats(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create(['last_seen_at' => now(), 'locale' => 'en', 'created_at' => now()->subDays(30)]);
+        $admin->assignRole('admin');
+
+        User::factory()->withTwoFactor()->create(['last_seen_at' => now()->subDays(10), 'locale' => 'nl', 'created_at' => now()->subDays(20)]);
+        User::factory()->create(['last_seen_at' => now()->subDays(60), 'locale' => 'en', 'created_at' => now()->subDays(60)]);
+        User::factory()->create(['created_at' => now()->subDays(3), 'locale' => null]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/Dashboard')
+                ->where('userStats.totalUsers', 4)
+                ->where('userStats.activeUsers', 2)
+                ->where('userStats.twoFactorPercentage', 25)
+                ->where('userStats.newUsersLastWeek', 1)
+                ->where('userStats.usersByLocale.en', 2)
+                ->where('userStats.usersByLocale.nl', 1)
+                ->where('userStats.usersByLocale.unknown', 1)
+                ->has('userStats.userGrowthChart.labels', 8)
+                ->has('userStats.userGrowthChart.totalUsers', 8)
+                ->has('userStats.userGrowthChart.activeUsers', 8)
+                ->has('userStats.userGrowthChart.newUsers', 8)
             );
     }
 

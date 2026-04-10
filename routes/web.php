@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UsersController;
@@ -13,7 +14,7 @@ Route::post('locale', GuestLocaleController::class)->name('locale.store');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::middleware('role:admin')->group(function () {
-        Route::inertia('admin', 'admin/Dashboard')->name('admin.dashboard');
+        Route::get('admin', AdminDashboardController::class)->name('admin.dashboard');
         Route::get('admin/settings', [AdminSettingsController::class, 'edit'])->name('admin.settings');
         Route::patch('admin/settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
         Route::get('admin/users', UsersController::class)->name('admin.users');
