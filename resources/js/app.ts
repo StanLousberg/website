@@ -18,6 +18,10 @@ type InitialPagePayload = {
 };
 
 const getInitialLocale = (): string => {
+    if (typeof document === 'undefined') {
+        return fallbackLocale;
+    }
+
     const pageDataElement = document.querySelector<HTMLScriptElement>('script[data-page]');
     const pageElement = document.getElementById('app');
     const pageData = pageDataElement?.textContent ?? pageElement?.dataset.page;
@@ -67,7 +71,9 @@ const syncLanguage = async (locale?: string): Promise<void> => {
         return;
     }
 
-    document.documentElement.lang = locale;
+    if (typeof document !== 'undefined') {
+        document.documentElement.lang = locale;
+    }
 
     await loadLanguageAsync(locale);
 };
