@@ -60,12 +60,6 @@ const resolveLanguage = async (lang: string) => {
     return await languages[`../../lang/${fallbackLocale}.json`]();
 };
 
-const i18nOptions = {
-    lang: getInitialLocale(),
-    fallbackLang: fallbackLocale,
-    resolve: (lang: string) => resolveLanguage(lang),
-};
-
 const syncLanguage = async (locale?: string): Promise<void> => {
     if (!locale) {
         return;
@@ -78,41 +72,50 @@ const syncLanguage = async (locale?: string): Promise<void> => {
     await loadLanguageAsync(locale);
 };
 
-const bootstrap = async (): Promise<void> => {
-    I18n.getSharedInstance(i18nOptions as never);
-    await syncLanguage(i18nOptions.lang);
+createInertiaApp({
+    withApp: async (app, { ssr }) => {
+        const initialLocale = ssr ? fallbackLocale : getInitialLocale();
 
-    createInertiaApp({
-        withApp: (app) => {
-            app.use(i18nVue, i18nOptions as never);
+        const i18nOptions = {
+            lang: initialLocale,
+            fallbackLang: fallbackLocale,
+            resolve: (lang: string) => resolveLanguage(lang),
+        };
 
+        I18n.getSharedInstance(i18nOptions as never);
+
+        if (!ssr) {
+            await syncLanguage(initialLocale);
+        }
+
+        app.use(i18nVue, i18nOptions as never);
+
+        if (!ssr) {
             router.on('success', async (event) => {
                 const locale = event.detail.page.props.locale?.current;
 
                 await syncLanguage(typeof locale === 'string' ? locale : undefined);
             });
-        },
-        title: (title) => (title ? `${title} - ${appName}` : appName),
-        layout: (name) => {
-            switch (true) {
-                case name === 'Welcome':
-                case name === 'Error':
-                    return null;
-                case name.startsWith('auth/'):
-                    return AuthLayout;
-                case name.startsWith('settings/'):
-                    return [AppLayout, SettingsLayout];
-                default:
-                    return AppLayout;
-            }
-        },
-        progress: {
-            color: '#4B5563',
-        },
-    });
-};
 
-void bootstrap();
-
-// This will set light / dark mode on page load...
-initializeTheme();
+            // Set light / dark mode on initial page load...
+            initializeTheme();
+        }
+    },
+    title: (title) => (title ? `${title} - ${appName}` : appName),
+    layout: (name) => {
+        switch (true) {
+            case name === 'Welcome':
+            case name === 'Error':
+                return null;
+            case name.startsWith('auth/'):
+                return AuthLayout;
+            case name.startsWith('settings/'):
+                return [AppLayout, SettingsLayout];
+            default:
+                return AppLayout;
+        }
+    },
+    progress: {
+        color: '#4B5563',
+    },
+});
