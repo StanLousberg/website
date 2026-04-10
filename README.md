@@ -51,7 +51,7 @@ docker run --rm \
 ### 4. Start Sail
 
 ```bash
-vendor/bin/sail up -d
+vendor/bin/sail up -d --build
 ```
 
 ### 5. Generate the application key
@@ -88,6 +88,20 @@ A regular (non-admin) test user is also created:
 
 - **Email:** `test@example.com`
 - **Password:** `password`
+
+## Mail (Mailpit)
+
+In development all outgoing emails are caught by [Mailpit](https://github.com/axllent/mailpit) — a local mail inbox that requires no external email service.
+
+Open the Mailpit UI at [http://localhost:8025](http://localhost:8025) to read any emails sent by the application.
+
+The `.env` is already pre-configured to use Mailpit:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+```
 
 ## Development
 
