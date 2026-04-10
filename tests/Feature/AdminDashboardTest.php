@@ -104,6 +104,31 @@ class AdminDashboardTest extends TestCase
             );
     }
 
+    public function test_admin_users_can_visit_an_admin_user_detail_page(): void
+    {
+        Role::findOrCreate('admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $member = User::factory()->create([
+            'name' => 'Detail User',
+            'email' => 'detail@example.com',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.show', $member))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/User')
+                ->where('user.id', $member->id)
+                ->where('user.name', 'Detail User')
+                ->where('user.email', 'detail@example.com')
+                ->where('user.role', 'gebruiker')
+                ->where('user.roleKey', 'gebruiker')
+            );
+    }
+
     public function test_admin_users_receive_the_admin_navigation_flag(): void
     {
         Role::findOrCreate('admin');
