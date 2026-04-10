@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useInitials } from '@/composables/useInitials';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 
@@ -31,6 +32,16 @@ defineOptions({
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const { getInitials } = useInitials();
+
+const avatarPreview = ref<string | null>(null);
+
+function onAvatarChange(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file) {
+        avatarPreview.value = URL.createObjectURL(file);
+    }
+}
 </script>
 
 <template>
@@ -38,7 +49,7 @@ const user = computed(() => page.props.auth.user);
 
     <h1 class="sr-only">{{ $t('pages.profile_settings.meta_title') }}</h1>
 
-    <div class="flex flex-col space-y-6">
+    <div class="rounded-xl border border-border/70 p-6 space-y-6">
         <Heading
             variant="small"
             :title="$t('pages.profile_settings.heading_title')"
@@ -50,6 +61,39 @@ const user = computed(() => page.props.auth.user);
             class="space-y-6"
             v-slot="{ errors, processing, recentlySuccessful }"
         >
+            <div class="flex items-center gap-5">
+                <Avatar class="size-16">
+                    <AvatarImage
+                        :src="avatarPreview ?? (user.avatar as string) ?? ''"
+                        :alt="user.name as string"
+                    />
+                    <AvatarFallback class="text-base">
+                        {{ getInitials(user.name as string) }}
+                    </AvatarFallback>
+                </Avatar>
+
+                <div class="space-y-1">
+                    <Label
+                        for="avatar"
+                        class="inline-flex cursor-pointer items-center rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground"
+                    >
+                        {{ $t('pages.profile_settings.change_avatar') }}
+                    </Label>
+                    <input
+                        id="avatar"
+                        name="avatar"
+                        type="file"
+                        accept="image/jpeg,image/jpg,image/png,image/webp"
+                        class="sr-only"
+                        @change="onAvatarChange"
+                    />
+                    <p class="text-xs text-muted-foreground">
+                        {{ $t('pages.profile_settings.avatar_hint') }}
+                    </p>
+                    <InputError :message="errors.avatar" />
+                </div>
+            </div>
+
             <div class="grid gap-2">
                 <Label for="name">{{ $t('forms.name') }}</Label>
                 <Input
@@ -120,6 +164,4 @@ const user = computed(() => page.props.auth.user);
             </div>
         </Form>
     </div>
-
-    <DeleteUser />
 </template>

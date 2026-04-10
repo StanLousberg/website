@@ -48,7 +48,7 @@ onUnmounted(() => clearTwoFactorAuthData());
 
     <h1 class="sr-only">{{ $t('pages.security_settings.meta_title') }}</h1>
 
-    <div class="space-y-6">
+    <div class="rounded-xl border border-border/70 p-6 space-y-6">
         <Heading
             variant="small"
             :title="$t('pages.security_settings.password_title')"
@@ -130,7 +130,7 @@ onUnmounted(() => clearTwoFactorAuthData());
         </Form>
     </div>
 
-    <div v-if="canManageTwoFactor" class="space-y-6">
+    <div v-if="canManageTwoFactor" class="rounded-xl border border-border/70 p-6 space-y-6">
         <Heading
             variant="small"
             :title="$t('pages.security_settings.two_factor_title')"

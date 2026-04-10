@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { CircleUser, Palette, ShieldCheck, User } from 'lucide-vue-next';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
+import { edit as editAccount } from '@/routes/account';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
@@ -14,14 +16,22 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'settings.profile',
         href: editProfile(),
+        icon: User,
     },
     {
         title: 'settings.security',
         href: editSecurity(),
+        icon: ShieldCheck,
     },
     {
         title: 'settings.appearance',
         href: editAppearance(),
+        icon: Palette,
+    },
+    {
+        title: 'settings.account',
+        href: editAccount(),
+        icon: CircleUser,
     },
 ];
 
@@ -61,8 +71,8 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 
             <Separator class="my-6 lg:hidden" />
 
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
+            <div class="flex-1">
+                <section class="space-y-12">
                     <slot />
                 </section>
             </div>

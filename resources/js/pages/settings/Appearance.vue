@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import AppearanceController from '@/actions/App/Http/Controllers/Settings/AppearanceController';
 import { edit } from '@/routes/appearance';
 
@@ -19,6 +26,13 @@ const props = defineProps<{
 }>();
 
 const selectedLocale = ref(props.currentLocale);
+
+const localeCountryCode: Record<string, string> = {
+    nl: 'nl',
+    en: 'gb',
+};
+
+const selectedFlag = computed(() => localeCountryCode[selectedLocale.value] ?? selectedLocale.value);
 
 defineOptions({
     layout: {
@@ -44,7 +58,7 @@ defineOptions({
             :description="$t('settings.appearance_description')"
         />
 
-        <div class="space-y-3">
+        <div class="rounded-xl border border-border/70 p-6 space-y-4">
             <Label>{{ $t('settings.theme') }}</Label>
             <AppearanceTabs />
         </div>
@@ -52,27 +66,30 @@ defineOptions({
         <Form
             v-bind="AppearanceController.update.form()"
             :options="{ preserveScroll: true }"
-            class="space-y-4 rounded-xl border border-border/70 p-4"
+            class="rounded-xl border border-border/70 p-6 space-y-4"
             v-slot="{ processing }"
         >
             <div class="grid gap-2">
                 <Label for="locale">{{ $t('settings.language') }}</Label>
-                <div class="relative w-full sm:max-w-xs">
-                    <select
-                        id="locale"
-                        v-model="selectedLocale"
-                        name="locale"
-                        class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full rounded-md border px-3 py-2 pr-10 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px]"
-                    >
-                        <option
+                <Select v-model="selectedLocale" class="w-full sm:max-w-xs">
+                    <SelectTrigger id="locale" class="w-full sm:max-w-xs">
+                        <span class="flex items-center gap-2">
+                            <span class="fi shrink-0 text-base" :class="`fi-${selectedFlag}`" />
+                            <SelectValue :placeholder="$t('settings.language_placeholder')" />
+                        </span>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem
                             v-for="locale in availableLocales"
                             :key="locale.value"
                             :value="locale.value"
                         >
+                            <span class="fi shrink-0 text-base" :class="`fi-${localeCountryCode[locale.value] ?? locale.value}`" />
                             {{ locale.label }}
-                        </option>
-                    </select>
-                </div>
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <input type="hidden" name="locale" :value="selectedLocale" />
             </div>
 
             <Button type="submit" :disabled="processing">

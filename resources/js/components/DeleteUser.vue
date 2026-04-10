@@ -2,7 +2,6 @@
 import { Form } from '@inertiajs/vue3';
 import { useTemplateRef } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
@@ -22,22 +21,23 @@ const passwordInput = useTemplateRef('passwordInput');
 </script>
 
 <template>
-    <div class="space-y-6">
-        <Heading
-            variant="small"
-            :title="$t('pages.profile_settings.delete_account.title')"
-            :description="$t('pages.profile_settings.delete_account.description')"
-        />
-        <div
-            class="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10"
-        >
-            <div class="relative space-y-0.5 text-red-600 dark:text-red-100">
-                <p class="font-medium">{{ $t('common.warning') }}</p>
-                <p class="text-sm">
-                    {{ $t('pages.profile_settings.delete_account.warning') }}
-                </p>
-            </div>
-            <Dialog>
+    <div
+        class="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10"
+    >
+        <div class="space-y-1.5">
+            <p class="font-medium text-red-700 dark:text-red-200">
+                {{ $t('pages.profile_settings.delete_account.title') }}
+            </p>
+            <p class="text-sm text-red-600/80 dark:text-red-100/80">
+                {{ $t('pages.profile_settings.delete_account.description') }}
+            </p>
+        </div>
+
+        <p class="text-sm text-red-600 dark:text-red-100">
+            {{ $t('pages.profile_settings.delete_account.warning') }}
+        </p>
+
+        <Dialog>
                 <DialogTrigger as-child>
                     <Button variant="destructive" data-test="delete-user-button"
                         >{{ $t('pages.profile_settings.delete_account.trigger') }}</Button
@@ -103,6 +103,5 @@ const passwordInput = useTemplateRef('passwordInput');
                     </Form>
                 </DialogContent>
             </Dialog>
-        </div>
     </div>
 </template>
