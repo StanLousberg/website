@@ -29,12 +29,20 @@ class NlJsonTranslationsTest extends TestCase
             $translations['validation.confirmed'] ?? null,
         );
         $this->assertSame(
-            'Het veld :attribute moet waar of onwaar zijn.',
-            $translations['validation.boolean'] ?? null,
+            ':Attribute moet minimaal :min tekens bevatten.',
+            $translations['validation.min.string'] ?? null,
         );
         $this->assertSame(
-            'Het veld :attribute moet een tekstwaarde zijn.',
-            $translations['validation.string'] ?? null,
+            ':Attribute is al in gebruik.',
+            $translations['validation.unique'] ?? null,
+        );
+        $this->assertSame(
+            'Dit e-mailadres is al in gebruik.',
+            $translations['validation.custom.email.unique'] ?? null,
+        );
+        $this->assertSame(
+            'Het wachtwoord moet minimaal :min tekens bevatten.',
+            $translations['validation.custom.password.min'] ?? null,
         );
     }
 }
