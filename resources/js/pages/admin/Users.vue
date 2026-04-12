@@ -139,7 +139,7 @@ watch([selectedRole, selectedTwoFactor], () => {
                 </p>
             </div>
 
-            <div class="flex flex-col gap-3 border-b border-border/70 p-4 @[640px]:flex-row @[640px]:items-center @[640px]:justify-between">
+            <div class="flex flex-col gap-3 border-b border-border/70 p-4 @[860px]:flex-row @[860px]:items-center @[860px]:justify-between">
                 <div class="flex flex-col gap-3 @[640px]:flex-row @[640px]:items-center">
                     <div class="relative min-w-0 @[640px]:w-64">
                         <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
