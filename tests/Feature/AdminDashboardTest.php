@@ -91,9 +91,11 @@ class AdminDashboardTest extends TestCase
                 ->component('admin/Emails')
                 ->where('auth.stage', 'admin')
                 ->where('auth.can.accessAdmin', true)
-                ->has('templates', 2)
-                ->where('templates.0.key', 'auth.email_verification')
-                ->where('templates.1.key', 'auth.password_reset')
+                ->has('templates.data', 2)
+                ->where('templates.data.0.key', 'auth.email_verification')
+                ->where('templates.data.1.key', 'auth.password_reset')
+                ->where('filters.search', '')
+                ->where('filters.category', '')
             );
 
         $this->assertDatabaseHas('email_templates', [
