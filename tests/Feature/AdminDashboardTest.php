@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\EmailTemplate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -92,6 +93,7 @@ class AdminDashboardTest extends TestCase
                 ->where('auth.stage', 'admin')
                 ->where('auth.can.accessAdmin', true)
                 ->has('templates.data', 2)
+                ->where('availableCategories', ['account'])
                 ->where('templates.data.0.key', 'auth.email_verification')
                 ->where('templates.data.1.key', 'auth.password_reset')
                 ->where('filters.search', '')
@@ -109,6 +111,110 @@ class AdminDashboardTest extends TestCase
             'notification_class' => 'Illuminate\\Auth\\Notifications\\VerifyEmail',
             'trigger_route' => 'verification.send',
         ]);
+    }
+
+    public function test_admin_email_filters_only_include_available_categories_for_the_current_search(): void
+    {
+        Role::findOrCreate('admin');
+
+        EmailTemplate::query()->create([
+            'key' => 'system.weekly_report',
+            'name' => 'Weekly report',
+            'subject' => 'Weekly report ready',
+            'category' => 'system',
+            'notification_class' => 'App\\Notifications\\WeeklyReportNotification',
+            'trigger_route' => 'reports.weekly',
+            'enabled' => true,
+        ]);
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $this->actingAs($admin)
+            ->get(route('admin.emails', ['search' => 'weekly']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/Emails')
+                ->where('availableCategories', ['system'])
+                ->where('filters.search', 'weekly')
+                ->where('filters.category', '')
+                ->has('templates.data', 1)
+                ->where('templates.data.0.key', 'system.weekly_report')
+            );
+    }
+
+    public function test_guests_are_redirected_from_the_admin_email_template_detail_page(): void
+    {
+        $template = EmailTemplate::query()->create([
+            'key' => 'system.test_email',
+            'name' => 'Test e-mail',
+            'subject' => 'Test onderwerp',
+            'category' => 'system',
+            'notification_class' => 'App\\Notifications\\TestNotification',
+            'trigger_route' => 'test.route',
+            'enabled' => true,
+        ]);
+
+        $this->get(route('admin.emails.show', $template))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_authenticated_non_admin_users_cannot_visit_the_admin_email_template_detail_page(): void
+    {
+        $template = EmailTemplate::query()->create([
+            'key' => 'system.test_email',
+            'name' => 'Test e-mail',
+            'subject' => 'Test onderwerp',
+            'category' => 'system',
+            'notification_class' => 'App\\Notifications\\TestNotification',
+            'trigger_route' => 'test.route',
+            'enabled' => true,
+        ]);
+
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('admin.emails.show', $template))
+            ->assertForbidden()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Error')
+                ->where('status', 403)
+            );
+    }
+
+    public function test_admin_users_can_visit_the_admin_email_template_detail_page(): void
+    {
+        Role::findOrCreate('admin');
+
+        $template = EmailTemplate::query()->create([
+            'key' => 'system.test_email',
+            'name' => 'Test e-mail',
+            'subject' => 'Test onderwerp',
+            'category' => 'system',
+            'notification_class' => 'App\\Notifications\\TestNotification',
+            'trigger_route' => 'test.route',
+            'enabled' => true,
+        ]);
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $this->actingAs($admin)
+            ->get(route('admin.emails.show', $template))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/EmailTemplate')
+                ->where('template.id', $template->id)
+                ->where('template.key', 'system.test_email')
+                ->where('template.name', 'Test e-mail')
+                ->where('template.subject', 'Test onderwerp')
+                ->where('template.category', 'system')
+                ->where('template.notificationClass', 'App\\Notifications\\TestNotification')
+                ->where('template.triggerRoute', 'test.route')
+                ->where('template.enabled', true)
+                ->where('template.createdAtIso', $template->created_at?->toIso8601String())
+                ->where('template.updatedAtIso', $template->updated_at?->toIso8601String())
+            );
     }
 
     public function test_admin_dashboard_returns_correct_user_stats(): void

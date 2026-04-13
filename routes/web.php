@@ -19,6 +19,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::get('admin', AdminDashboardController::class)->name('admin.dashboard');
         Route::get('admin/emails', AdminEmailsController::class)->name('admin.emails');
+        Route::get('admin/emails/{emailTemplate}', [AdminEmailsController::class, 'show'])->name('admin.emails.show');
         Route::get('admin/settings', [AdminSettingsController::class, 'edit'])->name('admin.settings');
         Route::patch('admin/settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
         Route::get('admin/users', UsersController::class)->name('admin.users');

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { Search } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import Pagination from '@/components/Pagination.vue';
 import { Input } from '@/components/ui/input';
 import admin from '@/routes/admin';
+import { show as adminEmailShow } from '@/routes/admin/emails';
 
 defineOptions({
     layout: {
@@ -46,6 +47,7 @@ type PaginatedTemplates = {
 
 const props = defineProps<{
     templates: PaginatedTemplates;
+    availableCategories: EmailTemplate['category'][];
     filters: {
         search: string;
         category: string;
@@ -89,6 +91,8 @@ const categoryLabelMap: Record<EmailTemplate['category'], string> = {
     billing: 'pages.admin_emails.category.billing',
     system: 'pages.admin_emails.category.system',
 };
+
+const availableCategories = computed(() => props.availableCategories);
 </script>
 
 <template>
@@ -130,55 +134,18 @@ const categoryLabelMap: Record<EmailTemplate['category'], string> = {
                     </button>
 
                     <button
+                        v-for="category in availableCategories"
+                        :key="category"
                         type="button"
                         class="rounded-xl px-3 py-2 text-sm font-medium transition"
                         :class="
-                            selectedCategory === 'account'
+                            selectedCategory === category
                                 ? 'bg-foreground text-background'
                                 : 'border border-border/70 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
                         "
-                        @click="selectedCategory = 'account'"
+                        @click="selectedCategory = category"
                     >
-                        {{ $t('pages.admin_emails.category.account') }}
-                    </button>
-
-                    <button
-                        type="button"
-                        class="rounded-xl px-3 py-2 text-sm font-medium transition"
-                        :class="
-                            selectedCategory === 'customer'
-                                ? 'bg-foreground text-background'
-                                : 'border border-border/70 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
-                        "
-                        @click="selectedCategory = 'customer'"
-                    >
-                        {{ $t('pages.admin_emails.category.customer') }}
-                    </button>
-
-                    <button
-                        type="button"
-                        class="rounded-xl px-3 py-2 text-sm font-medium transition"
-                        :class="
-                            selectedCategory === 'billing'
-                                ? 'bg-foreground text-background'
-                                : 'border border-border/70 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
-                        "
-                        @click="selectedCategory = 'billing'"
-                    >
-                        {{ $t('pages.admin_emails.category.billing') }}
-                    </button>
-
-                    <button
-                        type="button"
-                        class="rounded-xl px-3 py-2 text-sm font-medium transition"
-                        :class="
-                            selectedCategory === 'system'
-                                ? 'bg-foreground text-background'
-                                : 'border border-border/70 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
-                        "
-                        @click="selectedCategory = 'system'"
-                    >
-                        {{ $t('pages.admin_emails.category.system') }}
+                        {{ $t(categoryLabelMap[category]) }}
                     </button>
                 </div>
             </div>
@@ -241,6 +208,13 @@ const categoryLabelMap: Record<EmailTemplate['category'], string> = {
                         <span class="text-xs text-muted-foreground">
                             {{ $t('pages.admin_emails.table.updated_label') }} {{ template.updatedAt ?? '-' }}
                         </span>
+
+                        <Link
+                            :href="adminEmailShow.url(template.id)"
+                            class="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                        >
+                            {{ $t('pages.admin_emails.table.view_details') }}
+                        </Link>
                     </div>
                 </div>
             </div>

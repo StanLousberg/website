@@ -18,7 +18,21 @@ class AdminEmailsController extends Controller
         EmailTemplate::ensureDefaults();
 
         $search = $request->string('search')->trim()->value();
+        $availableCategories = EmailTemplate::query()
+            ->when($search, fn ($query) => $query->where(function ($query) use ($search) {
+                $query->whereLike('name', "%{$search}%")
+                    ->orWhereLike('subject', "%{$search}%")
+                    ->orWhereLike('key', "%{$search}%");
+            }))
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category')
+            ->filter(fn (?string $category): bool => in_array($category, ['account', 'customer', 'billing', 'system'], true))
+            ->values()
+            ->all();
+
         $category = $request->string('category')->trim()->lower()->value();
+        $selectedCategory = in_array($category, $availableCategories, true) ? $category : '';
 
         $templates = EmailTemplate::query()
             ->when($search, fn ($query) => $query->where(function ($query) use ($search) {
@@ -27,8 +41,8 @@ class AdminEmailsController extends Controller
                     ->orWhereLike('key', "%{$search}%");
             }))
             ->when(
-                in_array($category, ['account', 'customer', 'billing', 'system'], true),
-                fn ($query) => $query->where('category', $category),
+                $selectedCategory !== '',
+                fn ($query) => $query->where('category', $selectedCategory),
             )
             ->select([
                 'id',
@@ -56,9 +70,30 @@ class AdminEmailsController extends Controller
 
         return Inertia::render('admin/Emails', [
             'templates' => $templates,
+            'availableCategories' => $availableCategories,
             'filters' => [
                 'search' => $search,
-                'category' => $category,
+                'category' => $selectedCategory,
+            ],
+        ]);
+    }
+
+    public function show(EmailTemplate $emailTemplate): Response
+    {
+        return Inertia::render('admin/EmailTemplate', [
+            'template' => [
+                'id' => $emailTemplate->id,
+                'key' => $emailTemplate->key,
+                'name' => $emailTemplate->name,
+                'subject' => $emailTemplate->subject,
+                'category' => $emailTemplate->category,
+                'notificationClass' => $emailTemplate->notification_class,
+                'triggerRoute' => $emailTemplate->trigger_route,
+                'enabled' => $emailTemplate->enabled,
+                'createdAt' => $emailTemplate->created_at?->format('d M Y H:i'),
+                'createdAtIso' => $emailTemplate->created_at?->toIso8601String(),
+                'updatedAt' => $emailTemplate->updated_at?->format('d M Y H:i'),
+                'updatedAtIso' => $emailTemplate->updated_at?->toIso8601String(),
             ],
         ]);
     }
