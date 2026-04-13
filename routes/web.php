@@ -17,6 +17,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::middleware('role:admin')->group(function () {
         Route::get('admin', AdminDashboardController::class)->name('admin.dashboard');
+        Route::inertia('admin/emails', 'admin/Emails')->name('admin.emails');
         Route::get('admin/settings', [AdminSettingsController::class, 'edit'])->name('admin.settings');
         Route::patch('admin/settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
         Route::get('admin/users', UsersController::class)->name('admin.users');

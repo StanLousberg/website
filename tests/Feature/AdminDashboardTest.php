@@ -58,6 +58,42 @@ class AdminDashboardTest extends TestCase
             );
     }
 
+    public function test_guests_are_redirected_from_the_admin_emails_page(): void
+    {
+        $this->get(route('admin.emails'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_authenticated_non_admin_users_cannot_visit_the_admin_emails_page(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('admin.emails'))
+            ->assertForbidden()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Error')
+                ->where('status', 403)
+            );
+    }
+
+    public function test_admin_users_can_visit_the_admin_emails_page(): void
+    {
+        Role::findOrCreate('admin');
+
+        $user = User::factory()->create();
+        $user->assignRole('admin');
+
+        $this->actingAs($user)
+            ->get(route('admin.emails'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/Emails')
+                ->where('auth.stage', 'admin')
+                ->where('auth.can.accessAdmin', true)
+            );
+    }
+
     public function test_admin_dashboard_returns_correct_user_stats(): void
     {
         Role::findOrCreate('admin');

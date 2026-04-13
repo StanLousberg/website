@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { LayoutDashboard, LayoutGrid, Settings, Users } from 'lucide-vue-next';
+import { LayoutDashboard, LayoutGrid, Mail, Settings, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -15,7 +15,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import { dashboard as adminDashboard, settings as adminSettings, users as adminUsers } from '@/routes/admin';
+import admin from '@/routes/admin';
 import type { NavItem } from '@/types';
 
 const page = usePage();
@@ -32,17 +32,22 @@ const adminNavItems = computed<NavItem[]>(() =>
         ? [
               {
                   title: 'navigation.admin_dashboard',
-                  href: adminDashboard(),
+                  href: admin.dashboard(),
                   icon: LayoutDashboard,
               },
               {
                   title: 'navigation.admin_users',
-                  href: adminUsers(),
+                  href: admin.users(),
                   icon: Users,
               },
               {
+                  title: 'navigation.admin_emails',
+                  href: admin.emails(),
+                  icon: Mail,
+              },
+              {
                   title: 'navigation.admin_settings',
-                  href: adminSettings.url(),
+                  href: admin.settings.url(),
                   icon: Settings,
               },
           ]
