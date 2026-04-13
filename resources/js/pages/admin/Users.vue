@@ -139,8 +139,8 @@ watch([selectedRole, selectedTwoFactor], () => {
                 </p>
             </div>
 
-            <div class="flex flex-col gap-3 border-b border-border/70 p-4 @[860px]:flex-row @[860px]:items-center @[860px]:justify-between">
-                <div class="flex flex-col gap-3 @[640px]:flex-row @[640px]:items-center">
+            <div class="flex flex-col gap-4 border-b border-border/70 p-4 @[860px]:flex-row @[860px]:items-start @[860px]:justify-between">
+                <div class="flex flex-col gap-3 @[640px]:flex-row @[640px]:flex-wrap @[640px]:items-center">
                     <div class="relative min-w-0 @[640px]:w-64">
                         <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
@@ -151,7 +151,7 @@ watch([selectedRole, selectedTwoFactor], () => {
                     </div>
 
                     <Select v-model="selectedRole">
-                        <SelectTrigger class="w-full @[640px]:w-36">
+                        <SelectTrigger class="w-full @[640px]:w-40">
                             <SelectValue :placeholder="$t('pages.admin_users.filter.all_roles')" />
                         </SelectTrigger>
                         <SelectContent>
@@ -162,7 +162,7 @@ watch([selectedRole, selectedTwoFactor], () => {
                     </Select>
 
                     <Select v-model="selectedTwoFactor">
-                        <SelectTrigger class="w-full @[640px]:w-32">
+                        <SelectTrigger class="w-full @[640px]:w-40">
                             <SelectValue :placeholder="$t('pages.admin_users.table.columns.two_factor')" />
                         </SelectTrigger>
                         <SelectContent>
@@ -175,103 +175,107 @@ watch([selectedRole, selectedTwoFactor], () => {
                         </SelectContent>
                     </Select>
 
-                    <button
+                    <Button
                         v-if="hasActiveFilters"
                         type="button"
-                        class="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                        variant="ghost"
+                        size="sm"
+                        class="justify-start @[640px]:justify-center"
                         @click="clearFilters"
                     >
-                        <X class="size-3.5" />
+                        <X class="size-4" />
                         {{ $t('pages.admin_users.filter.clear') }}
-                    </button>
+                    </Button>
                 </div>
 
-                <Dialog>
-                    <DialogTrigger as-child>
-                        <Button>
-                            <UserPlus />
-                            {{ $t('pages.admin_users.table.add_user') }}
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader class="space-y-3">
-                            <DialogTitle>{{ $t('pages.admin_users.table.add_user') }}</DialogTitle>
-                            <DialogDescription>
-                                {{ $t('pages.admin_users.add_user.description') }}
-                            </DialogDescription>
-                        </DialogHeader>
+                <div class="flex @[860px]:shrink-0">
+                    <Dialog>
+                        <DialogTrigger as-child>
+                            <Button class="w-full @[860px]:w-auto">
+                                <UserPlus />
+                                {{ $t('pages.admin_users.table.add_user') }}
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader class="space-y-3">
+                                <DialogTitle>{{ $t('pages.admin_users.table.add_user') }}</DialogTitle>
+                                <DialogDescription>
+                                    {{ $t('pages.admin_users.add_user.description') }}
+                                </DialogDescription>
+                            </DialogHeader>
 
-                        <Form
-                            v-bind="AdminUserController.store.form()"
-                            :options="{ preserveState: true }"
-                            :reset-on-error="['password', 'password_confirmation']"
-                            class="space-y-4"
-                            #default="{ errors, processing }"
-                        >
-                            <div class="space-y-2">
-                                <label for="add-name" class="text-sm font-medium text-foreground">
-                                    {{ $t('forms.name') }}
-                                </label>
-                                <Input id="add-name" name="name" autocomplete="off" />
-                                <InputError :message="errors.name" />
-                            </div>
+                            <Form
+                                v-bind="AdminUserController.store.form()"
+                                :options="{ preserveState: true }"
+                                :reset-on-error="['password', 'password_confirmation']"
+                                class="space-y-4"
+                                #default="{ errors, processing }"
+                            >
+                                <div class="space-y-2">
+                                    <label for="add-name" class="text-sm font-medium text-foreground">
+                                        {{ $t('forms.name') }}
+                                    </label>
+                                    <Input id="add-name" name="name" autocomplete="off" />
+                                    <InputError :message="errors.name" />
+                                </div>
 
-                            <div class="space-y-2">
-                                <label for="add-email" class="text-sm font-medium text-foreground">
-                                    {{ $t('forms.email_address') }}
-                                </label>
-                                <Input id="add-email" name="email" type="email" autocomplete="off" />
-                                <InputError :message="errors.email" />
-                            </div>
+                                <div class="space-y-2">
+                                    <label for="add-email" class="text-sm font-medium text-foreground">
+                                        {{ $t('forms.email_address') }}
+                                    </label>
+                                    <Input id="add-email" name="email" type="email" autocomplete="off" />
+                                    <InputError :message="errors.email" />
+                                </div>
 
-                            <div class="space-y-2">
-                                <label for="add-role" class="text-sm font-medium text-foreground">
-                                    {{ $t('pages.admin_user.form.role') }}
-                                </label>
-                                <select
-                                    id="add-role"
-                                    name="role"
-                                    class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    <option
-                                        v-for="role in roles"
-                                        :key="role.key"
-                                        :value="role.key"
+                                <div class="space-y-2">
+                                    <label for="add-role" class="text-sm font-medium text-foreground">
+                                        {{ $t('pages.admin_user.form.role') }}
+                                    </label>
+                                    <select
+                                        id="add-role"
+                                        name="role"
+                                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
-                                        {{ roleTranslationKeys[role.key] ? $t(roleTranslationKeys[role.key]) : role.label }}
-                                    </option>
-                                </select>
-                                <InputError :message="errors.role" />
-                            </div>
+                                        <option
+                                            v-for="role in roles"
+                                            :key="role.key"
+                                            :value="role.key"
+                                        >
+                                            {{ roleTranslationKeys[role.key] ? $t(roleTranslationKeys[role.key]) : role.label }}
+                                        </option>
+                                    </select>
+                                    <InputError :message="errors.role" />
+                                </div>
 
-                            <div class="space-y-2">
-                                <label for="add-password" class="text-sm font-medium text-foreground">
-                                    {{ $t('forms.password') }}
-                                </label>
-                                <Input id="add-password" name="password" type="password" autocomplete="new-password" />
-                                <InputError :message="errors.password" />
-                            </div>
+                                <div class="space-y-2">
+                                    <label for="add-password" class="text-sm font-medium text-foreground">
+                                        {{ $t('forms.password') }}
+                                    </label>
+                                    <Input id="add-password" name="password" type="password" autocomplete="new-password" />
+                                    <InputError :message="errors.password" />
+                                </div>
 
-                            <div class="space-y-2">
-                                <label for="add-password-confirmation" class="text-sm font-medium text-foreground">
-                                    {{ $t('forms.confirm_password') }}
-                                </label>
-                                <Input id="add-password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" />
-                            </div>
+                                <div class="space-y-2">
+                                    <label for="add-password-confirmation" class="text-sm font-medium text-foreground">
+                                        {{ $t('forms.confirm_password') }}
+                                    </label>
+                                    <Input id="add-password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" />
+                                </div>
 
-                            <DialogFooter class="gap-2">
-                                <DialogClose as-child>
-                                    <Button type="button" variant="secondary">
-                                        {{ $t('common.cancel') }}
+                                <DialogFooter class="gap-2">
+                                    <DialogClose as-child>
+                                        <Button type="button" variant="secondary">
+                                            {{ $t('common.cancel') }}
+                                        </Button>
+                                    </DialogClose>
+                                    <Button type="submit" :disabled="processing">
+                                        {{ $t('pages.admin_users.add_user.submit') }}
                                     </Button>
-                                </DialogClose>
-                                <Button type="submit" :disabled="processing">
-                                    {{ $t('pages.admin_users.add_user.submit') }}
-                                </Button>
-                            </DialogFooter>
-                        </Form>
-                    </DialogContent>
-                </Dialog>
+                                </DialogFooter>
+                            </Form>
+                        </DialogContent>
+                    </Dialog>
+                </div>
             </div>
 
             <div class="divide-y divide-border/70 @[700px]:hidden">
@@ -298,9 +302,15 @@ watch([selectedRole, selectedTwoFactor], () => {
                             </div>
                         </div>
 
-                        <Button variant="ghost" size="icon-sm" as-child :aria-label="$t('pages.admin_users.table.row_actions')">
+                        <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            class="shrink-0 rounded-md border border-border/60"
+                            as-child
+                            :aria-label="$t('pages.admin_users.table.row_actions')"
+                        >
                             <Link :href="adminUserShow.url(user.id)">
-                                <Eye />
+                                <Eye class="size-4" />
                             </Link>
                         </Button>
                     </div>
@@ -358,7 +368,7 @@ watch([selectedRole, selectedTwoFactor], () => {
                             <th class="px-4 py-3 font-medium">{{ $t('pages.admin_users.table.columns.role') }}</th>
                             <th class="w-16 px-4 py-3 text-center font-medium">{{ $t('pages.admin_users.table.columns.two_factor') }}</th>
                             <th class="w-36 px-3 py-3 font-medium">{{ $t('pages.admin_users.table.columns.last_seen') }}</th>
-                            <th class="w-14 px-2 py-3 text-right font-medium">{{ $t('pages.admin_users.table.columns.actions') }}</th>
+                            <th class="w-28 px-2 py-3 text-right font-medium">{{ $t('pages.admin_users.table.columns.actions') }}</th>
                         </tr>
                     </thead>
 
@@ -413,9 +423,10 @@ watch([selectedRole, selectedTwoFactor], () => {
                                 }}
                             </td>
                             <td class="px-2 py-4 align-middle text-right">
-                                <Button variant="ghost" size="icon-sm" as-child :aria-label="$t('pages.admin_users.table.row_actions')">
+                                <Button variant="ghost" size="sm" as-child>
                                     <Link :href="adminUserShow.url(user.id)">
-                                        <Eye />
+                                        <Eye class="size-4" />
+                                        Bekijken
                                     </Link>
                                 </Button>
                             </td>
