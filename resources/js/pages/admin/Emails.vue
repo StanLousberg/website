@@ -19,37 +19,25 @@ defineOptions({
 
 type EmailTemplate = {
     id: number;
+    key: string;
     name: string;
     subject: string;
     category: 'account' | 'customer' | 'billing' | 'system';
+    notificationClass: string;
+    triggerRoute: string;
     enabled: boolean;
-    updatedAt: string;
+    updatedAt: string | null;
 };
+
+const props = defineProps<{
+    templates: EmailTemplate[];
+}>();
 
 const search = ref('');
 const selectedCategory = ref<'all' | EmailTemplate['category']>('all');
 
-const templates = ref<EmailTemplate[]>([
-    {
-        id: 1,
-        name: 'Wachtwoord reset link',
-        subject: 'Notification: Illuminate\\Auth\\Notifications\\ResetPassword | Trigger: POST /forgot-password (route: password.email)',
-        category: 'account',
-        enabled: true,
-        updatedAt: '13 apr 2026',
-    },
-    {
-        id: 2,
-        name: 'E-mail verificatie link',
-        subject: 'Notification: Illuminate\\Auth\\Notifications\\VerifyEmail | Trigger: POST /email/verification-notification (route: verification.send)',
-        category: 'account',
-        enabled: true,
-        updatedAt: '13 apr 2026',
-    },
-]);
-
 const filteredTemplates = computed(() => {
-    return templates.value.filter((template) => {
+    return props.templates.filter((template) => {
         const q = search.value.toLowerCase();
 
         const matchesSearch =
@@ -221,11 +209,14 @@ const categoryLabelMap: Record<EmailTemplate['category'], string> = {
                             <span class="font-medium">Onderwerp:</span>
                             {{ template.subject }}
                         </p>
+                        <p class="mt-1 text-xs text-muted-foreground">
+                            {{ template.notificationClass }} · route: {{ template.triggerRoute }}
+                        </p>
                     </div>
 
                     <div class="flex flex-col items-start gap-3 lg:items-end">
                         <span class="text-xs text-muted-foreground">
-                            Laatst gewijzigd op {{ template.updatedAt }}
+                            Laatst gewijzigd op {{ template.updatedAt ?? '-' }}
                         </span>
 
                         <div class="flex items-center gap-2">

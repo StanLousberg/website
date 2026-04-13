@@ -91,7 +91,22 @@ class AdminDashboardTest extends TestCase
                 ->component('admin/Emails')
                 ->where('auth.stage', 'admin')
                 ->where('auth.can.accessAdmin', true)
+                ->has('templates', 2)
+                ->where('templates.0.key', 'auth.email_verification')
+                ->where('templates.1.key', 'auth.password_reset')
             );
+
+        $this->assertDatabaseHas('email_templates', [
+            'key' => 'auth.password_reset',
+            'notification_class' => 'Illuminate\\Auth\\Notifications\\ResetPassword',
+            'trigger_route' => 'password.email',
+        ]);
+
+        $this->assertDatabaseHas('email_templates', [
+            'key' => 'auth.email_verification',
+            'notification_class' => 'Illuminate\\Auth\\Notifications\\VerifyEmail',
+            'trigger_route' => 'verification.send',
+        ]);
     }
 
     public function test_admin_dashboard_returns_correct_user_stats(): void
