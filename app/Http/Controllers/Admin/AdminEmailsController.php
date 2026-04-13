@@ -50,7 +50,6 @@ class AdminEmailsController extends Controller
                 'name',
                 'subject',
                 'category',
-                'trigger_route',
                 'enabled',
                 'updated_at',
             ])
@@ -63,7 +62,6 @@ class AdminEmailsController extends Controller
                 'name' => $template->name,
                 'subject' => $template->subject,
                 'category' => $template->category,
-                'triggerRoute' => $template->trigger_route,
                 'enabled' => $template->enabled,
                 'updatedAt' => $template->updated_at?->format('d M Y'),
             ]);
@@ -88,7 +86,6 @@ class AdminEmailsController extends Controller
                 'subject' => $emailTemplate->subject,
                 'category' => $emailTemplate->category,
                 'notificationClass' => $emailTemplate->notification_class,
-                'triggerRoute' => $emailTemplate->trigger_route,
                 'enabled' => $emailTemplate->enabled,
                 'createdAt' => $emailTemplate->created_at?->format('d M Y H:i'),
                 'createdAtIso' => $emailTemplate->created_at?->toIso8601String(),

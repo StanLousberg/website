@@ -210,7 +210,6 @@ class AdminDashboardTest extends TestCase
                 ->where('template.subject', 'Test onderwerp')
                 ->where('template.category', 'system')
                 ->where('template.notificationClass', 'App\\Notifications\\TestNotification')
-                ->where('template.triggerRoute', 'test.route')
                 ->where('template.enabled', true)
                 ->where('template.createdAtIso', $template->created_at?->toIso8601String())
                 ->where('template.updatedAtIso', $template->updated_at?->toIso8601String())

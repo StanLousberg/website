@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Search } from 'lucide-vue-next';
+import { Pencil, Search } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import Pagination from '@/components/Pagination.vue';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import admin from '@/routes/admin';
 import { show as adminEmailShow } from '@/routes/admin/emails';
@@ -24,7 +25,6 @@ type EmailTemplate = {
     name: string;
     subject: string;
     category: 'account' | 'customer' | 'billing' | 'system';
-    triggerRoute: string;
     enabled: boolean;
     updatedAt: string | null;
 };
@@ -57,7 +57,9 @@ const props = defineProps<{
 const templates = computed(() => props.templates);
 
 const search = ref(props.filters.search);
-const selectedCategory = ref<'all' | EmailTemplate['category']>((props.filters.category || 'all') as 'all' | EmailTemplate['category']);
+const selectedCategory = ref<'all' | EmailTemplate['category']>(
+    (props.filters.category || 'all') as 'all' | EmailTemplate['category'],
+);
 
 function navigate(): void {
     router.get(
@@ -81,9 +83,7 @@ watch(selectedCategory, () => {
     navigate();
 });
 
-const filteredTemplates = computed(() => {
-    return templates.value.data;
-});
+const filteredTemplates = computed(() => templates.value.data);
 
 const categoryLabelMap: Record<EmailTemplate['category'], string> = {
     account: 'pages.admin_emails.category.account',
@@ -100,17 +100,23 @@ const availableCategories = computed(() => props.availableCategories);
 
     <div class="flex flex-1 flex-col gap-4 p-4">
         <section class="@container rounded-xl border border-border/70 bg-card shadow-sm">
-            <div class="space-y-1 border-b border-border/70 p-4">
-                <h2 class="text-sm font-semibold text-foreground">
-                    {{ $t('pages.admin_emails.table.title') }}
-                </h2>
-                <p class="text-sm text-muted-foreground">
-                    {{ $t('pages.admin_emails.table.description') }}
-                </p>
+            <div class="flex flex-col gap-2 border-b border-border/70 p-4 @[860px]:flex-row @[860px]:items-center @[860px]:justify-between">
+                <div class="min-w-0">
+                    <h2 class="text-sm font-semibold text-foreground">
+                        {{ $t('pages.admin_emails.table.title') }}
+                    </h2>
+                    <p class="text-sm text-muted-foreground">
+                        {{ $t('pages.admin_emails.table.description') }}
+                    </p>
+                </div>
+
+                <span class="self-start rounded-full border border-border/70 bg-background px-3 py-1 text-xs font-medium text-muted-foreground @[860px]:self-auto">
+                    {{ templates.total }} {{ $t('pages.admin_emails.table.count_label') }}
+                </span>
             </div>
 
-            <div class="flex flex-col gap-3 border-b border-border/70 p-4 @[860px]:flex-row @[860px]:items-center @[860px]:justify-between">
-                <div class="relative min-w-0 @[640px]:w-80">
+            <div class="flex flex-col gap-3 border-b border-border/70 p-4 @[900px]:flex-row @[900px]:items-center @[900px]:justify-between">
+                <div class="relative min-w-0 @[900px]:w-80 @[900px]:shrink-0">
                     <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         v-model="search"
@@ -119,14 +125,14 @@ const availableCategories = computed(() => props.availableCategories);
                     />
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap gap-2">
                     <button
                         type="button"
-                        class="rounded-xl px-3 py-2 text-sm font-medium transition"
+                        class="inline-flex h-9 items-center rounded-md border px-3 text-sm font-medium transition-colors"
                         :class="
                             selectedCategory === 'all'
-                                ? 'bg-foreground text-background'
-                                : 'border border-border/70 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
+                                ? 'border-foreground bg-foreground text-background'
+                                : 'border-border/70 bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground'
                         "
                         @click="selectedCategory = 'all'"
                     >
@@ -137,11 +143,11 @@ const availableCategories = computed(() => props.availableCategories);
                         v-for="category in availableCategories"
                         :key="category"
                         type="button"
-                        class="rounded-xl px-3 py-2 text-sm font-medium transition"
+                        class="inline-flex h-9 items-center rounded-md border px-3 text-sm font-medium transition-colors"
                         :class="
                             selectedCategory === category
-                                ? 'bg-foreground text-background'
-                                : 'border border-border/70 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
+                                ? 'border-foreground bg-foreground text-background'
+                                : 'border-border/70 bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground'
                         "
                         @click="selectedCategory = category"
                     >
@@ -150,71 +156,46 @@ const availableCategories = computed(() => props.availableCategories);
                 </div>
             </div>
 
-            <div class="border-b border-border/70 px-5 py-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-semibold text-foreground">
-                        {{ $t('pages.admin_emails.table.overview_title') }}
-                    </h2>
-                    <span class="text-sm text-muted-foreground">
-                        {{ templates.total }} {{ $t('pages.admin_emails.table.count_label') }}
-                    </span>
-                </div>
-            </div>
-
             <div v-if="filteredTemplates.length > 0" class="divide-y divide-border/70">
                 <div
                     v-for="template in filteredTemplates"
                     :key="template.id"
-                    class="flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:justify-between transition-colors hover:bg-muted/30"
+                    class="flex items-start justify-between gap-3 px-4 py-4 transition-colors hover:bg-muted/10 @[900px]:gap-4 @[900px]:px-5 @[900px]:py-5"
                 >
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="text-sm font-semibold text-foreground">
+                    <div class="min-w-0 flex-1 space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="size-2.5 rounded-full"
+                                :class="template.enabled ? 'bg-emerald-500' : 'bg-rose-500'"
+                                aria-hidden="true"
+                            />
+
+                            <h3 class="truncate text-sm font-semibold text-foreground @[900px]:text-base">
                                 {{ template.name }}
                             </h3>
 
-                            <span
-                                class="rounded-full px-2.5 py-1 text-xs font-medium"
-                                :class="
-                                    template.enabled
-                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                        : 'bg-muted text-muted-foreground'
-                                "
-                            >
-                                {{ template.enabled ? $t('pages.admin_emails.table.status_active') : $t('pages.admin_emails.table.status_inactive') }}
-                            </span>
-
-                            <span
-                                class="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
-                            >
+                            <span class="inline-flex items-center rounded-full border border-border/70 bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">
                                 {{ $t(categoryLabelMap[template.category]) }}
                             </span>
                         </div>
 
-                        <p class="mt-2 text-sm text-foreground">
-                            <span class="font-medium">{{ $t('pages.admin_emails.table.subject_label') }}:</span>
+                        <p class="line-clamp-2 text-sm text-muted-foreground">
                             {{ template.subject }}
-                        </p>
-                        <p class="mt-1 text-xs text-muted-foreground">
-                            <span class="font-medium">{{ $t('pages.admin_emails.table.key_label') }}:</span>
-                            {{ template.key }}
-                            ·
-                            <span class="font-medium">{{ $t('pages.admin_emails.table.trigger_label') }}:</span>
-                            {{ template.triggerRoute }}
                         </p>
                     </div>
 
-                    <div class="flex flex-col items-start gap-3 lg:items-end">
-                        <span class="text-xs text-muted-foreground">
-                            {{ $t('pages.admin_emails.table.updated_label') }} {{ template.updatedAt ?? '-' }}
-                        </span>
+                    <div class="flex shrink-0 flex-col items-end gap-2">
+                        <Button variant="ghost" size="sm" as-child>
+                            <Link :href="adminEmailShow.url(template.id)" class="inline-flex items-center gap-1.5 px-1.5">
+                                <Pencil class="size-4" />
+                                <span>{{ $t('pages.admin_emails.table.edit') }}</span>
+                            </Link>
+                        </Button>
 
-                        <Link
-                            :href="adminEmailShow.url(template.id)"
-                            class="text-sm font-medium text-foreground underline-offset-4 hover:underline"
-                        >
-                            {{ $t('pages.admin_emails.table.view_details') }}
-                        </Link>
+                        <span class="text-right text-xs text-muted-foreground">
+                            <span class="font-medium text-foreground/80">{{ $t('pages.admin_emails.table.updated_label') }}</span>
+                            {{ template.updatedAt ?? '-' }}
+                        </span>
                     </div>
                 </div>
             </div>

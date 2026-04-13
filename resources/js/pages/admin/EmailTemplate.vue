@@ -7,7 +7,6 @@ import {
     BellRing,
     CalendarClock,
     Fingerprint,
-    Route as RouteIcon,
 } from 'lucide-vue-next';
 import { computed, watchEffect } from 'vue';
 import { Button } from '@/components/ui/button';
@@ -21,7 +20,6 @@ type EmailTemplateDetail = {
     subject: string;
     category: 'account' | 'customer' | 'billing' | 'system';
     notificationClass: string;
-    triggerRoute: string;
     enabled: boolean;
     createdAt: string | null;
     createdAtIso: string | null;
@@ -181,14 +179,6 @@ watchEffect(() => {
                         </div>
 
                         <dl class="mt-4 space-y-4 text-sm">
-                            <div class="space-y-1.5">
-                                <dt class="text-muted-foreground">{{ $t('pages.admin_emails.table.trigger_label') }}</dt>
-                                <dd class="inline-flex max-w-full items-center gap-2 rounded-lg border border-border/70 bg-card px-3 py-2 font-mono text-xs text-foreground" :title="template.triggerRoute">
-                                    <RouteIcon class="size-4 shrink-0 text-muted-foreground" />
-                                    <span class="min-w-0 break-all">{{ template.triggerRoute }}</span>
-                                </dd>
-                            </div>
-
                             <div class="space-y-1.5">
                                 <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.notification_class_label') }}</dt>
                                 <dd class="rounded-lg border border-border/70 bg-card px-3 py-2 font-mono text-xs text-foreground" :title="template.notificationClass">
