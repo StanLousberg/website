@@ -42,7 +42,7 @@ class UsersController extends Controller
             ->withQueryString()
             ->through(fn (User $user): array => $this->userRow($user));
 
-        return Inertia::render('admin/Users', [
+        return Inertia::render('admin/users/Index', [
             'users' => $users,
             'roles' => $this->roleOptions(),
             'filters' => [

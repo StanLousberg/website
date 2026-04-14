@@ -52,7 +52,7 @@ class UserController extends Controller
      */
     public function show(User $user): Response
     {
-        return Inertia::render('admin/User', [
+        return Inertia::render('admin/users/Show', [
             'user' => $this->userPayload($user),
             'roles' => $this->roleOptions(),
         ]);

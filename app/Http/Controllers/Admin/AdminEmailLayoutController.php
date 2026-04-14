@@ -25,7 +25,7 @@ class AdminEmailLayoutController extends Controller
             ->map(fn ($l) => ['header_html' => $l->header_html, 'footer_html' => $l->footer_html])
             ->toArray();
 
-        return Inertia::render('admin/EmailLayout', [
+        return Inertia::render('admin/emails/Layout', [
             'layouts' => $layouts,
         ]);
     }

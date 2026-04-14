@@ -89,7 +89,7 @@ class AdminDashboardTest extends TestCase
             ->get(route('admin.emails'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/Emails')
+                ->component('admin/emails/Index')
                 ->where('auth.stage', 'admin')
                 ->where('auth.can.accessAdmin', true)
                 ->has('templates.data', 2)
@@ -134,7 +134,7 @@ class AdminDashboardTest extends TestCase
             ->get(route('admin.emails', ['search' => 'weekly']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/Emails')
+                ->component('admin/emails/Index')
                 ->where('availableCategories', ['system'])
                 ->where('filters.search', 'weekly')
                 ->where('filters.category', '')
@@ -203,7 +203,7 @@ class AdminDashboardTest extends TestCase
             ->get(route('admin.emails.show', $template))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/EmailTemplate')
+                ->component('admin/emails/Show')
                 ->where('template.id', $template->id)
                 ->where('template.key', 'system.test_email')
                 ->where('template.name', 'Test e-mail')
@@ -266,7 +266,7 @@ class AdminDashboardTest extends TestCase
             ->get(route('admin.users'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/Users')
+                ->component('admin/users/Index')
                 ->where('auth.stage', 'admin')
                 ->where('auth.can.accessAdmin', true)
                 ->has('users.data', 2)
@@ -496,7 +496,7 @@ class AdminDashboardTest extends TestCase
             ->get(route('admin.users.show', $member))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/User')
+                ->component('admin/users/Show')
                 ->where('user.id', $member->id)
                 ->where('user.name', 'Detail User')
                 ->where('user.email', 'detail@example.com')

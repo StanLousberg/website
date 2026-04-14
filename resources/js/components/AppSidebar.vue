@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { LayoutDashboard, LayoutGrid, Mail, Settings, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
+import NavGroup from '@/components/NavGroup.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
@@ -40,15 +41,28 @@ const adminNavItems = computed<NavItem[]>(() =>
                   href: admin.users(),
                   icon: Users,
               },
+          ]
+        : [],
+);
+
+const adminSystemGroup = computed(() =>
+    page.props.auth.can.accessAdmin
+        ? [
               {
-                  title: 'navigation.admin_emails',
-                  href: admin.emails(),
-                  icon: Mail,
-              },
-              {
-                  title: 'navigation.admin_settings',
-                  href: admin.settings.url(),
+                  title: 'navigation.admin_system',
                   icon: Settings,
+                  children: [
+                      {
+                          title: 'navigation.admin_email_templates',
+                          href: admin.emails(),
+                          icon: Mail,
+                      },
+                      {
+                          title: 'navigation.admin_settings',
+                          href: admin.settings.url(),
+                          icon: Settings,
+                      },
+                  ],
               },
           ]
         : [],
@@ -71,7 +85,12 @@ const adminNavItems = computed<NavItem[]>(() =>
 
         <SidebarContent>
             <NavMain :items="mainNavItems" label="navigation.platform" />
-            <NavMain v-if="adminNavItems.length > 0" :items="adminNavItems" label="navigation.admin" />
+            <NavGroup
+                v-if="adminNavItems.length > 0"
+                :flat-items="adminNavItems"
+                :items="adminSystemGroup"
+                label="navigation.admin"
+            />
         </SidebarContent>
 
         <SidebarFooter>

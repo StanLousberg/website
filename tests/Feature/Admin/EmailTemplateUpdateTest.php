@@ -136,7 +136,7 @@ class EmailTemplateUpdateTest extends TestCase
             ->get(route('admin.emails.show', $template))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/EmailTemplate')
+                ->component('admin/emails/Show')
                 ->has('template', fn (Assert $t) => $t
                     ->where('id', $template->id)
                     ->where('key', $template->key)

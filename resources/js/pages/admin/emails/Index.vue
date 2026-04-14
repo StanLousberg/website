@@ -110,10 +110,6 @@ const availableCategories = computed(() => props.availableCategories);
                     </p>
                 </div>
 
-                <span class="self-start rounded-full border border-border/70 bg-background px-3 py-1 text-xs font-medium text-muted-foreground @[860px]:self-auto">
-                    {{ templates.total }} {{ $t('pages.admin_emails.table.count_label') }}
-                </span>
-
                 <Button variant="outline" size="sm" as-child class="self-start @[860px]:self-auto">
                     <Link :href="adminEmailsLayout.url()" class="inline-flex items-center gap-1.5">
                         <Settings2 class="size-4" />
@@ -192,7 +188,7 @@ const availableCategories = computed(() => props.availableCategories);
                     </div>
 
                     <div class="flex shrink-0 flex-col items-end gap-2">
-                        <Button variant="ghost" size="sm" as-child>
+                        <Button variant="outline" size="sm" as-child>
                             <Link :href="adminEmailShow.url(template.id)" class="inline-flex items-center gap-1.5 px-1.5">
                                 <Pencil class="size-4" />
                                 <span>{{ $t('pages.admin_emails.table.edit') }}</span>

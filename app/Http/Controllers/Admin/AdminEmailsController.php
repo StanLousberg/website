@@ -72,7 +72,7 @@ class AdminEmailsController extends Controller
                 'updatedAt' => $template->updated_at?->format('d M Y'),
             ]);
 
-        return Inertia::render('admin/Emails', [
+        return Inertia::render('admin/emails/Index', [
             'templates' => $templates,
             'availableCategories' => $availableCategories,
             'filters' => [
@@ -91,7 +91,7 @@ class AdminEmailsController extends Controller
             ->map(fn ($t) => ['subject' => $t->subject, 'html' => $t->html])
             ->toArray();
 
-        return Inertia::render('admin/EmailTemplate', [
+        return Inertia::render('admin/emails/Show', [
             'template' => [
                 'id' => $emailTemplate->id,
                 'key' => $emailTemplate->key,

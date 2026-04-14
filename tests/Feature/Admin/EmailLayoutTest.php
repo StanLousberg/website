@@ -47,7 +47,7 @@ class EmailLayoutTest extends TestCase
             ->get(route('admin.emails.layout'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('admin/EmailLayout')
+                ->component('admin/emails/Layout')
                 ->has('layouts')
             );
     }

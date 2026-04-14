@@ -423,7 +423,7 @@ watch([selectedRole, selectedTwoFactor], () => {
                                 }}
                             </td>
                             <td class="px-2 py-4 align-middle text-right">
-                                <Button variant="ghost" size="sm" as-child>
+                                <Button variant="outline" size="sm" as-child>
                                     <Link :href="adminUserShow.url(user.id)">
                                         <Eye class="size-4" />
                                         Bekijken
