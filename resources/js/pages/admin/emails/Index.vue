@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Pencil, Search, Settings2 } from 'lucide-vue-next';
+import { Pencil, Settings2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
+import LinkButton from '@/components/LinkButton.vue';
+import PageSection from '@/components/PageSection.vue';
 import Pagination from '@/components/Pagination.vue';
+import SearchInput from '@/components/SearchInput.vue';
+import StatusDot from '@/components/StatusDot.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import admin from '@/routes/admin';
 import { show as adminEmailShow, layout as adminEmailsLayout } from '@/routes/admin/emails';
 
@@ -99,34 +102,33 @@ const availableCategories = computed(() => props.availableCategories);
     <Head :title="$t('pages.admin_emails.meta_title')" />
 
     <div class="flex flex-1 flex-col gap-4 p-4">
-        <section class="@container rounded-xl border border-border/70 bg-card shadow-sm">
-            <div class="flex flex-col gap-2 border-b border-border/70 p-4 @[860px]:flex-row @[860px]:items-center @[860px]:justify-between">
-                <div class="min-w-0">
-                    <h2 class="text-sm font-semibold text-foreground">
-                        {{ $t('pages.admin_emails.table.title') }}
-                    </h2>
-                    <p class="text-sm text-muted-foreground">
-                        {{ $t('pages.admin_emails.table.description') }}
-                    </p>
-                </div>
+        <PageSection container>
+            <template #header>
+                <div class="flex flex-col gap-2 @[860px]:flex-row @[860px]:items-center @[860px]:justify-between">
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-semibold text-foreground">
+                            {{ $t('pages.admin_emails.table.title') }}
+                        </h2>
+                        <p class="text-sm text-muted-foreground">
+                            {{ $t('pages.admin_emails.table.description') }}
+                        </p>
+                    </div>
 
-                <Button variant="outline" size="sm" as-child class="self-start @[860px]:self-auto">
-                    <Link :href="adminEmailsLayout.url()" class="inline-flex items-center gap-1.5">
-                        <Settings2 class="size-4" />
-                        {{ $t('pages.admin_email_layout.manage_button') }}
-                    </Link>
-                </Button>
-            </div>
+                    <Button variant="outline" size="sm" as-child class="self-start @[860px]:self-auto">
+                        <Link :href="adminEmailsLayout.url()" class="inline-flex items-center gap-1.5">
+                            <Settings2 class="size-4" />
+                            {{ $t('pages.admin_email_layout.manage_button') }}
+                        </Link>
+                    </Button>
+                </div>
+            </template>
 
             <div class="flex flex-col gap-3 border-b border-border/70 p-4 @[900px]:flex-row @[900px]:items-center @[900px]:justify-between">
-                <div class="relative min-w-0 @[900px]:w-80 @[900px]:shrink-0">
-                    <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        v-model="search"
-                        :placeholder="$t('pages.admin_emails.table.search_placeholder')"
-                        class="pl-9"
-                    />
-                </div>
+                <SearchInput
+                    v-model="search"
+                    :placeholder="$t('pages.admin_emails.table.search_placeholder')"
+                    class="@[900px]:w-80 @[900px]:shrink-0"
+                />
 
                 <div class="flex flex-wrap gap-2">
                     <button
@@ -167,11 +169,7 @@ const availableCategories = computed(() => props.availableCategories);
                 >
                     <div class="min-w-0 flex-1 space-y-2">
                         <div class="flex items-center gap-2">
-                            <span
-                                class="size-2.5 rounded-full"
-                                :class="template.enabled ? 'bg-emerald-500' : 'bg-rose-500'"
-                                aria-hidden="true"
-                            />
+                            <StatusDot :active="template.enabled" />
 
                             <h3 class="truncate text-sm font-semibold text-foreground @[900px]:text-base">
                                 {{ template.name }}
@@ -188,12 +186,10 @@ const availableCategories = computed(() => props.availableCategories);
                     </div>
 
                     <div class="flex shrink-0 flex-col items-end gap-2">
-                        <Button variant="outline" size="sm" as-child>
-                            <Link :href="adminEmailShow.url(template.id)" class="inline-flex items-center gap-1.5 px-1.5">
+                        <LinkButton :href="adminEmailShow.url(template.id)">
                                 <Pencil class="size-4" />
-                                <span>{{ $t('pages.admin_emails.table.edit') }}</span>
-                            </Link>
-                        </Button>
+                                {{ $t('common.edit') }}
+                            </LinkButton>
 
                         <span class="text-right text-xs text-muted-foreground">
                             <span class="font-medium text-foreground/80">{{ $t('pages.admin_emails.table.updated_label') }}</span>
@@ -220,6 +216,6 @@ const availableCategories = computed(() => props.availableCategories);
                 :total="templates.total"
                 :links="templates.links"
             />
-        </section>
+        </PageSection>
     </div>
 </template>

@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { Form, Head, Link, router } from '@inertiajs/vue3';
-import { BadgeCheck, BadgeX, Eye, Search, UserPlus, X } from 'lucide-vue-next';
+import { Form, Head, router } from '@inertiajs/vue3';
+import { BadgeCheck, BadgeX, Eye, UserPlus, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import AdminUserController from '@/actions/App/Http/Controllers/Admin/UserController';
-import InputError from '@/components/InputError.vue';
+import FormField from '@/components/FormField.vue';
+import LinkButton from '@/components/LinkButton.vue';
+import PageSection from '@/components/PageSection.vue';
 import Pagination from '@/components/Pagination.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -129,26 +132,19 @@ watch([selectedRole, selectedTwoFactor], () => {
     <Head :title="$t('pages.admin_users.meta_title')" />
 
     <div class="flex flex-1 flex-col gap-4 p-4">
-        <section class="@container rounded-xl border border-border/70 bg-card shadow-sm">
-            <div class="space-y-1 border-b border-border/70 p-4">
-                <h2 class="text-sm font-semibold text-foreground">
-                    {{ $t('pages.admin_users.table.title') }}
-                </h2>
-                <p class="text-sm text-muted-foreground">
-                    {{ $t('pages.admin_users.table.description') }}
-                </p>
-            </div>
+        <PageSection
+            :title="$t('pages.admin_users.table.title')"
+            :description="$t('pages.admin_users.table.description')"
+            container
+        >
 
             <div class="flex flex-col gap-4 border-b border-border/70 p-4 @[860px]:flex-row @[860px]:items-start @[860px]:justify-between">
                 <div class="flex flex-col gap-3 @[640px]:flex-row @[640px]:flex-wrap @[640px]:items-center">
-                    <div class="relative min-w-0 @[640px]:w-64">
-                        <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            v-model="search"
-                            :placeholder="$t('pages.admin_users.table.search_placeholder')"
-                            class="pl-9"
-                        />
-                    </div>
+                    <SearchInput
+                        v-model="search"
+                        :placeholder="$t('pages.admin_users.table.search_placeholder')"
+                        class="min-w-0 @[640px]:w-64"
+                    />
 
                     <Select v-model="selectedRole">
                         <SelectTrigger class="w-full @[640px]:w-40">
@@ -211,26 +207,15 @@ watch([selectedRole, selectedTwoFactor], () => {
                                 class="space-y-4"
                                 #default="{ errors, processing }"
                             >
-                                <div class="space-y-2">
-                                    <label for="add-name" class="text-sm font-medium text-foreground">
-                                        {{ $t('forms.name') }}
-                                    </label>
+                                <FormField id="add-name" :label="$t('forms.name')" :error="errors.name">
                                     <Input id="add-name" name="name" autocomplete="off" />
-                                    <InputError :message="errors.name" />
-                                </div>
+                                </FormField>
 
-                                <div class="space-y-2">
-                                    <label for="add-email" class="text-sm font-medium text-foreground">
-                                        {{ $t('forms.email_address') }}
-                                    </label>
+                                <FormField id="add-email" :label="$t('forms.email_address')" :error="errors.email">
                                     <Input id="add-email" name="email" type="email" autocomplete="off" />
-                                    <InputError :message="errors.email" />
-                                </div>
+                                </FormField>
 
-                                <div class="space-y-2">
-                                    <label for="add-role" class="text-sm font-medium text-foreground">
-                                        {{ $t('pages.admin_user.form.role') }}
-                                    </label>
+                                <FormField id="add-role" :label="$t('pages.admin_user.form.role')" :error="errors.role">
                                     <select
                                         id="add-role"
                                         name="role"
@@ -244,23 +229,15 @@ watch([selectedRole, selectedTwoFactor], () => {
                                             {{ roleTranslationKeys[role.key] ? $t(roleTranslationKeys[role.key]) : role.label }}
                                         </option>
                                     </select>
-                                    <InputError :message="errors.role" />
-                                </div>
+                                </FormField>
 
-                                <div class="space-y-2">
-                                    <label for="add-password" class="text-sm font-medium text-foreground">
-                                        {{ $t('forms.password') }}
-                                    </label>
+                                <FormField id="add-password" :label="$t('forms.password')" :error="errors.password">
                                     <Input id="add-password" name="password" type="password" autocomplete="new-password" />
-                                    <InputError :message="errors.password" />
-                                </div>
+                                </FormField>
 
-                                <div class="space-y-2">
-                                    <label for="add-password-confirmation" class="text-sm font-medium text-foreground">
-                                        {{ $t('forms.confirm_password') }}
-                                    </label>
+                                <FormField id="add-password-confirmation" :label="$t('forms.confirm_password')">
                                     <Input id="add-password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" />
-                                </div>
+                                </FormField>
 
                                 <DialogFooter class="gap-2">
                                     <DialogClose as-child>
@@ -423,12 +400,10 @@ watch([selectedRole, selectedTwoFactor], () => {
                                 }}
                             </td>
                             <td class="px-2 py-4 align-middle text-right">
-                                <Button variant="outline" size="sm" as-child>
-                                    <Link :href="adminUserShow.url(user.id)">
-                                        <Eye class="size-4" />
-                                        Bekijken
-                                    </Link>
-                                </Button>
+                                <LinkButton :href="adminUserShow.url(user.id)">
+                                    <Eye class="size-4" />
+                                    {{ $t('common.view') }}
+                                </LinkButton>
                             </td>
                         </tr>
                     </tbody>
@@ -443,6 +418,6 @@ watch([selectedRole, selectedTwoFactor], () => {
                 :total="users.total"
                 :links="users.links"
             />
-        </section>
+        </PageSection>
     </div>
 </template>

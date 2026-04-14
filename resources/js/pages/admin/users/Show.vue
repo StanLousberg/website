@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { Form, Head, Link, setLayoutProps } from '@inertiajs/vue3';
-import { ArrowLeft, BadgeCheck, BadgeX } from 'lucide-vue-next';
+import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
 import { computed, watchEffect } from 'vue';
 import AdminUserController from '@/actions/App/Http/Controllers/Admin/UserController';
-import InputError from '@/components/InputError.vue';
+import BackButton from '@/components/BackButton.vue';
+import DetailList from '@/components/DetailList.vue';
+import DetailListItem from '@/components/DetailListItem.vue';
+import FormField from '@/components/FormField.vue';
+import PageSection from '@/components/PageSection.vue';
+import SaveButton from '@/components/SaveButton.vue';
+import StatusDot from '@/components/StatusDot.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -80,91 +85,50 @@ watchEffect(() => {
     <div class="flex flex-1 flex-col gap-4 p-4">
         <div class="flex flex-col gap-3">
             <div>
-                <Button variant="outline" as-child>
-                    <Link :href="adminUsers()">
-                        <ArrowLeft class="size-4" />
-                        {{ $t('pages.admin_user.back_to_overview') }}
-                    </Link>
-                </Button>
+                <BackButton :href="adminUsers()">
+                    {{ $t('pages.admin_user.back_to_overview') }}
+                </BackButton>
             </div>
         </div>
 
         <div class="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
-            <section class="rounded-xl border border-border/70 bg-card shadow-sm">
-                <div class="border-b border-border/70 p-4">
-                    <h2 class="text-sm font-semibold text-foreground">
-                        {{ $t('pages.admin_user.overview.title') }}
-                    </h2>
-                </div>
+            <PageSection :title="$t('pages.admin_user.overview.title')">
+                <DetailList>
+                    <DetailListItem :label="$t('pages.admin_user.overview.id')">
+                        #{{ user.id }}
+                    </DetailListItem>
 
-                <dl class="divide-y divide-border/70 text-sm">
-                    <div class="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 p-4">
-                        <dt class="text-muted-foreground">{{ $t('pages.admin_user.overview.id') }}</dt>
-                        <dd class="min-w-0 text-right font-medium text-foreground">
-                            #{{ user.id }}
-                        </dd>
-                    </div>
+                    <DetailListItem :label="$t('pages.admin_user.overview.name')">
+                        {{ user.name }}
+                    </DetailListItem>
 
-                    <div class="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 p-4">
-                        <dt class="text-muted-foreground">{{ $t('pages.admin_user.overview.name') }}</dt>
-                        <dd class="min-w-0 text-right font-medium text-foreground">
-                            {{ user.name }}
-                        </dd>
-                    </div>
+                    <DetailListItem :label="$t('pages.admin_user.overview.email')">
+                        <span class="truncate" :title="user.email">{{ user.email }}</span>
+                    </DetailListItem>
 
-                    <div class="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 p-4">
-                        <dt class="text-muted-foreground">{{ $t('pages.admin_user.overview.email') }}</dt>
-                        <dd
-                            class="min-w-0 truncate text-right font-medium text-foreground"
-                            :title="user.email"
-                        >
-                            {{ user.email }}
-                        </dd>
-                    </div>
+                    <DetailListItem :label="$t('pages.admin_user.overview.role')">
+                        {{ roleTranslationKeys[user.roleKey] ? $t(roleTranslationKeys[user.roleKey]) : user.role }}
+                    </DetailListItem>
 
-                    <div class="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 p-4">
-                        <dt class="text-muted-foreground">{{ $t('pages.admin_user.overview.role') }}</dt>
-                        <dd class="min-w-0 text-right font-medium text-foreground">
-                            {{ roleTranslationKeys[user.roleKey] ? $t(roleTranslationKeys[user.roleKey]) : user.role }}
-                        </dd>
-                    </div>
-
-                    <div class="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 p-4">
-                        <dt class="text-muted-foreground">{{ $t('pages.admin_user.overview.two_factor') }}</dt>
-                        <dd class="min-w-0 flex items-center justify-end gap-2 font-medium text-foreground">
-                            <BadgeCheck
-                                v-if="user.twoFactorEnabled"
-                                class="size-4 shrink-0 text-emerald-500"
-                                aria-hidden="true"
-                            />
-                            <BadgeX
-                                v-else
-                                class="size-4 shrink-0 text-rose-500"
-                                aria-hidden="true"
-                            />
+                    <DetailListItem :label="$t('pages.admin_user.overview.two_factor')">
+                        <div class="flex items-center justify-end gap-2">
+                            <StatusDot :active="user.twoFactorEnabled" />
                             <span class="truncate">
                                 {{ user.twoFactorEnabled ? $t('pages.admin_user.overview.two_factor_enabled') : $t('pages.admin_user.overview.two_factor_disabled') }}
                             </span>
-                        </dd>
-                    </div>
+                        </div>
+                    </DetailListItem>
 
-                    <div class="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 p-4">
-                        <dt class="text-muted-foreground">{{ $t('pages.admin_user.overview.last_login') }}</dt>
-                        <dd class="min-w-0 truncate text-right font-medium text-foreground">
+                    <DetailListItem :label="$t('pages.admin_user.overview.last_login')">
+                        <span class="truncate">
                             {{ user.lastSeenState ? $t(lastSeenText) : lastSeenText }}
-                        </dd>
-                    </div>
-                </dl>
-            </section>
+                        </span>
+                    </DetailListItem>
+                </DetailList>
+            </PageSection>
 
             <div class="space-y-4">
-                <section class="rounded-xl border border-border/70 bg-card shadow-sm">
-                    <div class="border-b border-border/70 p-4">
-                        <h2 class="text-sm font-semibold text-foreground">
-                            {{ $t('pages.admin_user.form.title') }}
-                        </h2>
-                    </div>
-
+                <PageSection :title="$t('pages.admin_user.form.title')">
                     <Form
                         v-bind="AdminUserController.update.form(user.id)"
                         :options="{
@@ -175,28 +139,17 @@ watchEffect(() => {
                         v-slot="{ errors, processing, recentlySuccessful }"
                     >
                         <div class="grid gap-4 md:grid-cols-2">
-                            <div class="space-y-2">
-                                <label for="name" class="text-sm font-medium text-foreground">
-                                    {{ $t('forms.name') }}
-                                </label>
+                            <FormField id="name" :label="$t('forms.name')" :error="errors.name">
                                 <Input id="name" name="name" :default-value="user.name" />
-                                <InputError :message="errors.name" />
-                            </div>
+                            </FormField>
 
-                            <div class="space-y-2">
-                                <label for="email" class="text-sm font-medium text-foreground">
-                                    {{ $t('forms.email_address') }}
-                                </label>
+                            <FormField id="email" :label="$t('forms.email_address')" :error="errors.email">
                                 <Input id="email" name="email" type="email" :default-value="user.email" />
-                                <InputError :message="errors.email" />
-                            </div>
+                            </FormField>
                         </div>
 
                         <div class="grid gap-4 md:grid-cols-2">
-                            <div class="space-y-2">
-                                <label for="role" class="text-sm font-medium text-foreground">
-                                    {{ $t('pages.admin_user.form.role') }}
-                                </label>
+                            <FormField id="role" :label="$t('pages.admin_user.form.role')" :error="errors.role">
                                 <select
                                     id="role"
                                     name="role"
@@ -211,58 +164,34 @@ watchEffect(() => {
                                         {{ roleTranslationKeys[role.key] ? $t(roleTranslationKeys[role.key]) : role.label }}
                                     </option>
                                 </select>
-                                <InputError :message="errors.role" />
-                            </div>
+                            </FormField>
                         </div>
 
                         <div class="grid gap-4 md:grid-cols-2">
-                            <div class="space-y-2">
-                                <label for="password" class="text-sm font-medium text-foreground">
-                                    {{ $t('pages.admin_user.form.new_password') }}
-                                </label>
+                            <FormField id="password" :label="$t('pages.admin_user.form.new_password')" :error="errors.password">
                                 <Input
                                     id="password"
                                     name="password"
                                     type="password"
                                     :placeholder="$t('pages.admin_user.form.new_password_placeholder')"
                                 />
-                                <InputError :message="errors.password" />
-                            </div>
+                            </FormField>
 
-                            <div class="space-y-2">
-                                <label
-                                    for="password_confirmation"
-                                    class="text-sm font-medium text-foreground"
-                                >
-                                    {{ $t('pages.admin_user.form.confirm_password') }}
-                                </label>
+                            <FormField id="password_confirmation" :label="$t('pages.admin_user.form.confirm_password')">
                                 <Input
                                     id="password_confirmation"
                                     name="password_confirmation"
                                     type="password"
                                     :placeholder="$t('pages.admin_user.form.confirm_password_placeholder')"
                                 />
-                            </div>
+                            </FormField>
                         </div>
 
                         <div class="flex items-center gap-4 border-t border-border/70 pt-4">
-                            <Button type="submit" :disabled="processing">
-                                {{ $t('pages.admin_user.form.save') }}
-                            </Button>
-
-                            <Transition
-                                enter-active-class="transition ease-in-out"
-                                enter-from-class="opacity-0"
-                                leave-active-class="transition ease-in-out"
-                                leave-to-class="opacity-0"
-                            >
-                                <p v-show="recentlySuccessful" class="text-sm text-muted-foreground">
-                                    {{ $t('common.saved') }}
-                                </p>
-                            </Transition>
+                            <SaveButton :processing="processing" :recently-successful="recentlySuccessful" />
                         </div>
                     </Form>
-                </section>
+                </PageSection>
 
                 <section class="rounded-xl border border-destructive/20 bg-card shadow-sm">
                     <div class="border-b border-destructive/20 p-4">

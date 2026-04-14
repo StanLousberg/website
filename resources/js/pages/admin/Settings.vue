@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { Button } from '@/components/ui/button';
+import SaveButton from '@/components/SaveButton.vue';
 import { update } from '@/routes/admin/settings';
 import { settings as adminSettings } from '@/routes/admin';
 
@@ -137,19 +137,7 @@ function localeLabel(locale: string): string {
 
                 <!-- Footer -->
                 <div class="flex items-center justify-end gap-4 border-t border-border/70 p-4">
-                    <Transition
-                        enter-active-class="transition ease-in-out"
-                        enter-from-class="opacity-0"
-                        leave-active-class="transition ease-in-out"
-                        leave-to-class="opacity-0"
-                    >
-                        <p v-show="recentlySuccessful" class="text-sm text-muted-foreground">
-                            {{ $t('common.saved') }}
-                        </p>
-                    </Transition>
-                    <Button type="submit" :disabled="processing">
-                        {{ $t('pages.admin_settings.save') }}
-                    </Button>
+                    <SaveButton :processing="processing" :recently-successful="recentlySuccessful" />
                 </div>
             </section>
         </Form>
