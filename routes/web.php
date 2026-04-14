@@ -11,6 +11,8 @@ use App\Http\Controllers\GuestLocaleController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
+Route::inertia('terms-of-service', 'TermsOfService')->name('terms-of-service');
+Route::inertia('privacy-policy', 'PrivacyPolicy')->name('privacy-policy');
 
 Route::post('locale', GuestLocaleController::class)->name('locale.store');
 Route::post('cookie-consent', CookieConsentController::class)->name('cookie-consent.store');

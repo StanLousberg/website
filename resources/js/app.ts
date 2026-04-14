@@ -4,6 +4,7 @@ import { I18n, i18nVue, loadLanguageAsync } from 'laravel-vue-i18n';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+import GuestLayout from '@/layouts/GuestLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -113,6 +114,9 @@ createInertiaApp({
             case name === 'Welcome':
             case name === 'Error':
                 return null;
+            case name === 'TermsOfService':
+            case name === 'PrivacyPolicy':
+                return GuestLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
