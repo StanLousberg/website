@@ -73,13 +73,13 @@ class EmailTemplateSeeder extends Seeder
             .'<table cellpadding="0" cellspacing="0" border="0" style="margin-bottom:28px;">'
             .'<tr>'
             .'<td bgcolor="#18181b" style="'.$buttonStyle.'">'
-            .'<a href="{{ $actionUrl }}" style="'.$buttonTextStyle.'display:inline-block;">Wachtwoord opnieuw instellen</a>'
+            .'<a href="{url}" style="'.$buttonTextStyle.'display:inline-block;">Wachtwoord opnieuw instellen</a>'
             .'</td>'
             .'</tr>'
             .'</table>'
             .'<p style="margin:0;padding:0;font-size:13px;line-height:1.6;color:#71717a;">'
             .'Deze link is 60 minuten geldig. Werkt de knop niet? Kopieer dan de onderstaande link naar uw browser:<br>'
-            .'<span style="color:#3f3f46;word-break:break-all;">{{ $actionUrl }}</span>'
+            .'<span style="color:#3f3f46;word-break:break-all;">{url}</span>'
             .'</p>';
     }
 
@@ -94,13 +94,13 @@ class EmailTemplateSeeder extends Seeder
             .'<table cellpadding="0" cellspacing="0" border="0" style="margin-bottom:28px;">'
             .'<tr>'
             .'<td bgcolor="#18181b" style="'.$buttonStyle.'">'
-            .'<a href="{{ $actionUrl }}" style="'.$buttonTextStyle.'display:inline-block;">Reset password</a>'
+            .'<a href="{url}" style="'.$buttonTextStyle.'display:inline-block;">Reset password</a>'
             .'</td>'
             .'</tr>'
             .'</table>'
             .'<p style="margin:0;padding:0;font-size:13px;line-height:1.6;color:#71717a;">'
             .'This link expires in 60 minutes. If the button above does not work, copy the link below into your browser:<br>'
-            .'<span style="color:#3f3f46;word-break:break-all;">{{ $actionUrl }}</span>'
+            .'<span style="color:#3f3f46;word-break:break-all;">{url}</span>'
             .'</p>';
     }
 
@@ -115,13 +115,13 @@ class EmailTemplateSeeder extends Seeder
             .'<table cellpadding="0" cellspacing="0" border="0" style="margin-bottom:28px;">'
             .'<tr>'
             .'<td bgcolor="#18181b" style="'.$buttonStyle.'">'
-            .'<a href="{{ $actionUrl }}" style="'.$buttonTextStyle.'display:inline-block;">E-mailadres bevestigen</a>'
+            .'<a href="{url}" style="'.$buttonTextStyle.'display:inline-block;">E-mailadres bevestigen</a>'
             .'</td>'
             .'</tr>'
             .'</table>'
             .'<p style="margin:0;padding:0;font-size:13px;line-height:1.6;color:#71717a;">'
             .'Werkt de knop niet? Kopieer dan de onderstaande link naar uw browser:<br>'
-            .'<span style="color:#3f3f46;word-break:break-all;">{{ $actionUrl }}</span>'
+            .'<span style="color:#3f3f46;word-break:break-all;">{url}</span>'
             .'</p>';
     }
 
@@ -136,13 +136,13 @@ class EmailTemplateSeeder extends Seeder
             .'<table cellpadding="0" cellspacing="0" border="0" style="margin-bottom:28px;">'
             .'<tr>'
             .'<td bgcolor="#18181b" style="'.$buttonStyle.'">'
-            .'<a href="{{ $actionUrl }}" style="'.$buttonTextStyle.'display:inline-block;">Verify email address</a>'
+            .'<a href="{url}" style="'.$buttonTextStyle.'display:inline-block;">Verify email address</a>'
             .'</td>'
             .'</tr>'
             .'</table>'
             .'<p style="margin:0;padding:0;font-size:13px;line-height:1.6;color:#71717a;">'
             .'If the button above does not work, copy the link below into your browser:<br>'
-            .'<span style="color:#3f3f46;word-break:break-all;">{{ $actionUrl }}</span>'
+            .'<span style="color:#3f3f46;word-break:break-all;">{url}</span>'
             .'</p>';
     }
 }

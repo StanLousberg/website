@@ -2,8 +2,13 @@
 
 namespace App\Providers;
 
+use App\Mail\TemplatedMail;
+use App\Models\EmailTemplate;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -27,6 +32,46 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureNotificationMails();
+    }
+
+    /**
+     * Override the default notification mails with the database-driven templates.
+     */
+    protected function configureNotificationMails(): void
+    {
+        ResetPassword::toMailUsing(function (mixed $notifiable, string $token): MailMessage|TemplatedMail {
+            $url = url(route('password.reset', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ], false));
+
+            $template = EmailTemplate::where('key', 'auth.password_reset')
+                ->where('enabled', true)
+                ->with('translations')
+                ->first();
+
+            if ($template === null) {
+                return (new MailMessage)->action('Reset Password', $url);
+            }
+
+            return (new TemplatedMail($template, $notifiable->preferredLocale(), ['url' => $url, 'name' => $notifiable->name]))
+                ->to($notifiable->email);
+        });
+
+        VerifyEmail::toMailUsing(function (mixed $notifiable, string $url): MailMessage|TemplatedMail {
+            $template = EmailTemplate::where('key', 'auth.email_verification')
+                ->where('enabled', true)
+                ->with('translations')
+                ->first();
+
+            if ($template === null) {
+                return (new MailMessage)->action('Verify Email Address', $url);
+            }
+
+            return (new TemplatedMail($template, $notifiable->preferredLocale(), ['url' => $url, 'name' => $notifiable->name]))
+                ->to($notifiable->email);
+        });
     }
 
     /**

@@ -2,9 +2,13 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Mail\TemplatedMail;
+use App\Models\EmailTemplate;
 use App\Models\User;
+use Database\Seeders\EmailTemplateSeeder;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Mailables\Content;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -91,5 +95,37 @@ class PasswordResetTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('email');
+    }
+
+    public function test_reset_password_email_is_sent_using_template(): void
+    {
+        $this->seed(EmailTemplateSeeder::class);
+
+        $user = User::factory()->create(['locale' => 'nl']);
+
+        // Sending without Mail::fake() ensures Symfony Mailer validates the To header.
+        // Without ->to() on the Mailable, this would throw and result in a 500 error.
+        $this->post(route('password.email'), ['email' => $user->email])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_templated_mail_builds_subject_and_content_without_errors(): void
+    {
+        $this->seed(EmailTemplateSeeder::class);
+
+        $template = EmailTemplate::where('key', 'auth.password_reset')
+            ->with('translations')
+            ->firstOrFail();
+
+        $mail = new TemplatedMail($template, 'nl', [
+            'url' => 'https://example.com/reset/token',
+            'name' => 'Jan de Vries',
+        ]);
+
+        $envelope = $mail->envelope();
+        $content = $mail->content();
+
+        $this->assertNotEmpty($envelope->subject);
+        $this->assertInstanceOf(Content::class, $content);
     }
 }
