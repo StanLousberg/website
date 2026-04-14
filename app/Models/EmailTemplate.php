@@ -11,6 +11,7 @@ class EmailTemplate extends Model
         'key',
         'name',
         'subject',
+        'html',
         'category',
         'notification_class',
         'trigger_route',

@@ -1,17 +1,21 @@
 <script setup lang="ts">
-import { Head, Link, setLayoutProps } from '@inertiajs/vue3';
+import { Head, Link, setLayoutProps, useForm, useHttp } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     BadgeCheck,
     BadgeX,
-    BellRing,
-    CalendarClock,
-    Fingerprint,
+    Eye,
+    PencilLine,
+    Send,
 } from 'lucide-vue-next';
-import { computed, watchEffect } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
+import { trans } from 'laravel-vue-i18n';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import admin from '@/routes/admin';
 import { show as adminEmailShow } from '@/routes/admin/emails';
+import AdminEmailsController from '@/actions/App/Http/Controllers/Admin/AdminEmailsController';
 
 type EmailTemplateDetail = {
     id: number;
@@ -25,6 +29,7 @@ type EmailTemplateDetail = {
     createdAtIso: string | null;
     updatedAt: string | null;
     updatedAtIso: string | null;
+    html?: string | null;
 };
 
 const props = defineProps<{
@@ -44,11 +49,46 @@ const statusKey = computed<string>(() => (
         : 'pages.admin_emails.table.status_inactive'
 ));
 
-const statusClasses = computed<string>(() => (
-    props.template.enabled
-        ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-        : 'border-border/70 bg-muted text-muted-foreground'
-));
+const recentlyStatus = ref<string>('');
+let statusTimer: ReturnType<typeof setTimeout> | null = null;
+
+function showStatus(message: string) {
+    if (statusTimer) {
+        clearTimeout(statusTimer);
+    }
+    recentlyStatus.value = message;
+    statusTimer = setTimeout(() => {
+        recentlyStatus.value = '';
+    }, 2000);
+}
+
+const form = useForm({
+    subject: props.template.subject,
+    html: props.template.html ?? '',
+});
+
+function submit() {
+    form.patch(AdminEmailsController.update.url(props.template.id), {
+        onSuccess: () => showStatus(trans('common.saved')),
+    });
+}
+
+const previewOpen = ref(false);
+
+const previewHtml = computed<string>(() => form.html || '<p style="padding:1rem;color:#888">Geen HTML inhoud.</p>');
+
+const sendTestHttp = useHttp({
+    subject: props.template.subject,
+    html: props.template.html ?? '',
+});
+
+function sendTestEmail() {
+    sendTestHttp.subject = form.subject;
+    sendTestHttp.html = form.html;
+    sendTestHttp.post(AdminEmailsController.sendTest.url(props.template.id), {
+        onSuccess: () => showStatus('Testemail verzonden'),
+    });
+}
 
 watchEffect(() => {
     setLayoutProps({
@@ -79,161 +119,193 @@ watchEffect(() => {
             </Button>
         </div>
 
-        <div class="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,0.8fr)]">
-            <section class="overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
-                <div class="border-b border-border/70 p-5">
-                    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                        <div class="space-y-2">
-                            <p class="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
-                                {{ $t('pages.admin_emails.table.title') }}
-                            </p>
-                            <h1 class="text-2xl font-semibold text-foreground">
+        <div class="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
+            <div class="space-y-4">
+                <section class="overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
+                    <div class="border-b border-border/70 p-4">
+                        <h2 class="text-sm font-semibold text-foreground">
+                            Overzicht
+                        </h2>
+                    </div>
+
+                    <dl class="divide-y divide-border/70 text-sm">
+                        <div class="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3 p-4">
+                            <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.id_label') }}</dt>
+                            <dd class="min-w-0 text-right font-medium text-foreground">
+                                #{{ template.id }}
+                            </dd>
+                        </div>
+
+                        <div class="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3 p-4">
+                            <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.name_label') }}</dt>
+                            <dd class="min-w-0 truncate text-right font-medium text-foreground" :title="template.name">
                                 {{ template.name }}
-                            </h1>
-                            <p class="max-w-2xl text-sm text-muted-foreground">
-                                {{ $t('pages.admin_emails.detail.description') }}
-                            </p>
+                            </dd>
                         </div>
 
-                        <div class="flex flex-wrap gap-2">
-                            <span class="rounded-full border border-border/70 bg-muted px-3 py-1.5 text-sm font-medium text-foreground">
+                        <div class="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3 p-4">
+                            <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.category_label') }}</dt>
+                            <dd class="min-w-0 text-right font-medium text-foreground">
                                 {{ $t(categoryLabelMap[template.category]) }}
-                            </span>
+                            </dd>
+                        </div>
 
-                            <span
-                                class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium"
-                                :class="statusClasses"
+                        <div class="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3 p-4">
+                            <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.status_label') }}</dt>
+                            <dd class="flex min-w-0 items-center justify-end gap-2 text-right font-medium text-foreground">
+                                <BadgeCheck
+                                    v-if="template.enabled"
+                                    class="size-4 shrink-0 text-emerald-500"
+                                    aria-hidden="true"
+                                />
+                                <BadgeX
+                                    v-else
+                                    class="size-4 shrink-0 text-rose-500"
+                                    aria-hidden="true"
+                                />
+                                <span class="truncate">
+                                    {{ $t(statusKey) }}
+                                </span>
+                            </dd>
+                        </div>
+
+                        <div class="grid grid-cols-[110px_minmax(0,1fr)] items-start gap-3 p-4">
+                            <dt class="pt-0.5 text-muted-foreground">{{ $t('pages.admin_emails.table.key_label') }}</dt>
+                            <dd
+                                class="min-w-0 break-all text-right font-mono text-xs text-foreground"
+                                :title="template.key"
                             >
-                                <BadgeCheck v-if="template.enabled" class="size-4 shrink-0" />
-                                <BadgeX v-else class="size-4 shrink-0" />
-                                {{ $t(statusKey) }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="mt-5 grid gap-3 md:grid-cols-2">
-                        <div class="rounded-xl border border-border/70 bg-background/80 p-4">
-                            <div class="flex items-center gap-2 text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
-                                <BellRing class="size-4" />
-                                {{ $t('pages.admin_emails.table.subject_label') }}
-                            </div>
-                            <p class="mt-3 text-base font-medium text-foreground">
-                                {{ template.subject }}
-                            </p>
-                        </div>
-
-                        <div class="rounded-xl border border-border/70 bg-background/80 p-4">
-                            <div class="flex items-center gap-2 text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
-                                <Fingerprint class="size-4" />
-                                {{ $t('pages.admin_emails.table.key_label') }}
-                            </div>
-                            <p class="mt-3 break-all font-mono text-sm text-foreground" :title="template.key">
                                 {{ template.key }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid gap-4 p-5 lg:grid-cols-2">
-                    <section class="rounded-xl border border-border/70 bg-background/70 p-4">
-                        <div class="space-y-1">
-                            <h2 class="text-sm font-semibold text-foreground">
-                                {{ $t('pages.admin_emails.detail.configuration_title') }}
-                            </h2>
-                            <p class="text-sm text-muted-foreground">
-                                {{ $t('pages.admin_emails.detail.configuration_description') }}
-                            </p>
+                            </dd>
                         </div>
 
-                        <dl class="mt-4 space-y-4 text-sm">
-                            <div class="space-y-1.5">
-                                <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.id_label') }}</dt>
-                                <dd class="font-medium text-foreground">#{{ template.id }}</dd>
-                            </div>
-
-                            <div class="space-y-1.5">
-                                <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.name_label') }}</dt>
-                                <dd class="font-medium text-foreground">{{ template.name }}</dd>
-                            </div>
-
-                            <div class="space-y-1.5">
-                                <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.category_label') }}</dt>
-                                <dd class="font-medium text-foreground">{{ $t(categoryLabelMap[template.category]) }}</dd>
-                            </div>
-
-                            <div class="space-y-1.5">
-                                <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.status_label') }}</dt>
-                                <dd class="font-medium text-foreground">{{ $t(statusKey) }}</dd>
-                            </div>
-                        </dl>
-                    </section>
-
-                    <section class="rounded-xl border border-border/70 bg-background/70 p-4">
-                        <div class="space-y-1">
-                            <h2 class="text-sm font-semibold text-foreground">
-                                {{ $t('pages.admin_emails.detail.delivery_title') }}
-                            </h2>
-                            <p class="text-sm text-muted-foreground">
-                                {{ $t('pages.admin_emails.detail.delivery_description') }}
-                            </p>
+                        <div class="grid grid-cols-[110px_minmax(0,1fr)] items-start gap-3 p-4">
+                            <dt class="pt-0.5 text-muted-foreground">
+                                {{ $t('pages.admin_emails.detail.notification_class_label') }}
+                            </dt>
+                            <dd
+                                class="min-w-0 break-all text-right font-mono text-xs text-foreground"
+                                :title="template.notificationClass"
+                            >
+                                {{ template.notificationClass }}
+                            </dd>
                         </div>
 
-                        <dl class="mt-4 space-y-4 text-sm">
-                            <div class="space-y-1.5">
-                                <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.notification_class_label') }}</dt>
-                                <dd class="rounded-lg border border-border/70 bg-card px-3 py-2 font-mono text-xs text-foreground" :title="template.notificationClass">
-                                    <span class="block break-all">{{ template.notificationClass }}</span>
-                                </dd>
+                        <div class="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3 p-4">
+                            <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.created_label') }}</dt>
+                            <dd class="min-w-0 text-right font-medium text-foreground">
+                                <time v-if="template.createdAt" :datetime="template.createdAtIso ?? undefined">
+                                    {{ template.createdAt }}
+                                </time>
+                                <span v-else>-</span>
+                            </dd>
+                        </div>
+
+                        <div class="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3 p-4">
+                            <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.updated_label') }}</dt>
+                            <dd class="min-w-0 text-right font-medium text-foreground">
+                                <time v-if="template.updatedAt" :datetime="template.updatedAtIso ?? undefined">
+                                    {{ template.updatedAt }}
+                                </time>
+                                <span v-else>-</span>
+                            </dd>
+                        </div>
+                    </dl>
+                </section>
+            </div>
+
+            <div class="space-y-4">
+                <section class="overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
+                    <div class="border-b border-border/70 p-4">
+                        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                            <div class="space-y-1">
+                                <h1 class="text-xl font-semibold text-foreground">
+                                    {{ template.name }}
+                                </h1>
+                                <p class="text-sm text-muted-foreground">
+                                    {{ $t('pages.admin_emails.detail.description') }}
+                                </p>
                             </div>
+                        </div>
+                    </div>
 
-                            <div class="space-y-1.5">
-                                <dt class="text-muted-foreground">{{ $t('pages.admin_emails.table.subject_label') }}</dt>
-                                <dd class="font-medium text-foreground">{{ template.subject }}</dd>
+                    <form class="space-y-5 p-4" @submit.prevent="submit">
+                        <div class="space-y-2">
+                            <label for="subject" class="text-sm font-medium text-foreground">
+                                {{ $t('pages.admin_emails.table.subject_label') }}
+                            </label>
+                            <Input
+                                id="subject"
+                                v-model="form.subject"
+                            />
+                            <p v-if="form.errors.subject" class="text-sm text-destructive">{{ form.errors.subject }}</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="html" class="flex items-center gap-2 text-sm font-medium text-foreground">
+                                <PencilLine class="size-4" />
+                                HTML template
+                            </label>
+                            <textarea
+                                id="html"
+                                v-model="form.html"
+                                rows="16"
+                                class="flex min-h-[360px] w-full rounded-md border border-input bg-background px-3 py-3 font-mono text-sm text-foreground ring-offset-background transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                placeholder="<table>... jouw HTML emailtemplate ...</table>"
+                            />
+                        </div>
+
+                        <div class="flex items-center gap-4 border-t border-border/70 pt-4">
+                            <div class="ml-auto flex items-center gap-4">
+                                <Transition
+                                    enter-active-class="transition ease-in-out"
+                                    enter-from-class="opacity-0"
+                                    leave-active-class="transition ease-in-out"
+                                    leave-to-class="opacity-0"
+                                >
+                                    <p v-show="recentlyStatus" class="text-sm text-muted-foreground">
+                                        {{ recentlyStatus }}
+                                    </p>
+                                </Transition>
+
+                                <Button type="button" variant="outline" @click="previewOpen = true">
+                                    <Eye class="size-4" />
+                                    Preview
+                                </Button>
+
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    :disabled="sendTestHttp.processing"
+                                    @click="sendTestEmail"
+                                >
+                                    <Send class="size-4" />
+                                    Voorbeeld verzenden
+                                </Button>
+
+                                <Button type="submit" :disabled="form.processing">
+                                    {{ $t('common.save') }}
+                                </Button>
                             </div>
-                        </dl>
-                    </section>
-                </div>
-            </section>
-
-            <section class="rounded-xl border border-border/70 bg-card shadow-sm">
-                <div class="border-b border-border/70 p-5">
-                    <h2 class="text-sm font-semibold text-foreground">
-                        {{ $t('pages.admin_emails.detail.audit_title') }}
-                    </h2>
-                    <p class="mt-1 text-sm text-muted-foreground">
-                        {{ $t('pages.admin_emails.detail.audit_description') }}
-                    </p>
-                </div>
-
-                <dl class="divide-y divide-border/70 text-sm">
-                    <div class="space-y-1.5 p-5">
-                        <dt class="text-muted-foreground">{{ $t('pages.admin_emails.table.key_label') }}</dt>
-                        <dd class="break-all font-mono text-xs text-foreground">{{ template.key }}</dd>
-                    </div>
-
-                    <div class="space-y-1.5 p-5">
-                        <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.created_label') }}</dt>
-                        <dd class="flex items-center gap-2 font-medium text-foreground">
-                            <CalendarClock class="size-4 shrink-0 text-muted-foreground" />
-                            <time v-if="template.createdAt" :datetime="template.createdAtIso ?? undefined">
-                                {{ template.createdAt }}
-                            </time>
-                            <span v-else>-</span>
-                        </dd>
-                    </div>
-
-                    <div class="space-y-1.5 p-5">
-                        <dt class="text-muted-foreground">{{ $t('pages.admin_emails.detail.updated_label') }}</dt>
-                        <dd class="flex items-center gap-2 font-medium text-foreground">
-                            <CalendarClock class="size-4 shrink-0 text-muted-foreground" />
-                            <time v-if="template.updatedAt" :datetime="template.updatedAtIso ?? undefined">
-                                {{ template.updatedAt }}
-                            </time>
-                            <span v-else>-</span>
-                        </dd>
-                    </div>
-                </dl>
-            </section>
+                        </div>
+                    </form>
+                </section>
+            </div>
         </div>
     </div>
+
+    <Dialog v-model:open="previewOpen">
+        <DialogContent class="max-w-4xl">
+            <DialogHeader>
+                <DialogTitle>Preview — {{ form.subject }}</DialogTitle>
+            </DialogHeader>
+            <div class="overflow-hidden rounded-md border border-border/70 bg-white">
+                <iframe
+                    :srcdoc="previewHtml"
+                    class="h-[60vh] w-full bg-white"
+                    title="Email preview"
+                />
+            </div>
+        </DialogContent>
+    </Dialog>
 </template>

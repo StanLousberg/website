@@ -3,8 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\EmailTemplateUpdateRequest;
+use App\Mail\EmailTemplateTestMail;
 use App\Models\EmailTemplate;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -91,7 +96,33 @@ class AdminEmailsController extends Controller
                 'createdAtIso' => $emailTemplate->created_at?->toIso8601String(),
                 'updatedAt' => $emailTemplate->updated_at?->format('d M Y H:i'),
                 'updatedAtIso' => $emailTemplate->updated_at?->toIso8601String(),
+                'html' => $emailTemplate->html,
             ],
         ]);
+    }
+
+    public function update(EmailTemplateUpdateRequest $request, EmailTemplate $emailTemplate): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        $emailTemplate->update($validated);
+
+        return to_route('admin.emails.show', $emailTemplate);
+    }
+
+    public function sendTest(Request $request, EmailTemplate $emailTemplate): JsonResponse
+    {
+        $request->validate([
+            'subject' => ['required', 'string', 'max:255'],
+            'html' => ['nullable', 'string'],
+        ]);
+
+        $subject = $request->string('subject')->value();
+        $html = $request->string('html')->value();
+        $recipient = $request->user()->email;
+
+        Mail::to($recipient)->send(new EmailTemplateTestMail($subject, $html));
+
+        return response()->json(['message' => 'ok']);
     }
 }
