@@ -18,15 +18,6 @@ class DatabaseSeeder extends Seeder
     {
         Role::findOrCreate('admin');
 
-        User::query()->firstOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Test User',
-                'password' => Hash::make('password'),
-                'email_verified_at' => now(),
-            ],
-        );
-
         $admin = User::query()->firstOrCreate(
             ['email' => 'admin@example.com'],
             [
