@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { useDark } from '@vueuse/core';
 import { ShieldCheck, Globe } from 'lucide-vue-next';
 import { trans } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 import VueApexCharts from 'vue3-apexcharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAppearance } from '@/composables/useAppearance';
 import { dashboard as adminDashboard } from '@/routes/admin';
 
-const isDark = useDark();
+const { resolvedAppearance } = useAppearance();
 
 const props = defineProps<{
     userStats: {
@@ -79,7 +79,7 @@ const chartOptions = computed(() => ({
         animations: { enabled: true, speed: 400 },
     },
     theme: {
-        mode: isDark.value ? 'dark' : 'light',
+        mode: resolvedAppearance.value === 'dark' ? 'dark' : 'light',
     },
     dataLabels: { enabled: false },
     stroke: { curve: 'smooth', width: 2 },
