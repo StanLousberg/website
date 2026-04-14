@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminEmailLayoutController;
 use App\Http\Controllers\Admin\AdminEmailsController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\UserController;
@@ -19,6 +20,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::get('admin', AdminDashboardController::class)->name('admin.dashboard');
         Route::get('admin/emails', AdminEmailsController::class)->name('admin.emails');
+        Route::get('admin/emails/layout', [AdminEmailLayoutController::class, 'edit'])->name('admin.emails.layout');
+        Route::patch('admin/emails/layout', [AdminEmailLayoutController::class, 'update'])->name('admin.emails.layout.update');
+        Route::post('admin/emails/layout/send-test', [AdminEmailLayoutController::class, 'sendTest'])->name('admin.emails.layout.send-test');
         Route::get('admin/emails/{emailTemplate}', [AdminEmailsController::class, 'show'])->name('admin.emails.show');
         Route::patch('admin/emails/{emailTemplate}', [AdminEmailsController::class, 'update'])->name('admin.emails.update');
         Route::post('admin/emails/{emailTemplate}/send-test', [AdminEmailsController::class, 'sendTest'])->name('admin.emails.send-test');

@@ -103,11 +103,13 @@ const previewHtml = computed<string>(() => form.html || '<p style="padding:1rem;
 const sendTestHttp = useHttp({
     subject: props.template.subject,
     html: props.template.html ?? '',
+    locale: page.props.locale.current,
 });
 
 function sendTestEmail() {
     sendTestHttp.subject = form.subject;
     sendTestHttp.html = form.html;
+    sendTestHttp.locale = selectedLocale.value;
     sendTestHttp.post(AdminEmailsController.sendTest.url(props.template.id), {
         onSuccess: () => showStatus('Testemail verzonden'),
     });

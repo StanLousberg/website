@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Pencil, Search } from 'lucide-vue-next';
+import { Pencil, Search, Settings2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import Pagination from '@/components/Pagination.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import admin from '@/routes/admin';
-import { show as adminEmailShow } from '@/routes/admin/emails';
+import { show as adminEmailShow, layout as adminEmailsLayout } from '@/routes/admin/emails';
 
 defineOptions({
     layout: {
@@ -113,6 +113,13 @@ const availableCategories = computed(() => props.availableCategories);
                 <span class="self-start rounded-full border border-border/70 bg-background px-3 py-1 text-xs font-medium text-muted-foreground @[860px]:self-auto">
                     {{ templates.total }} {{ $t('pages.admin_emails.table.count_label') }}
                 </span>
+
+                <Button variant="outline" size="sm" as-child class="self-start @[860px]:self-auto">
+                    <Link :href="adminEmailsLayout.url()" class="inline-flex items-center gap-1.5">
+                        <Settings2 class="size-4" />
+                        {{ $t('pages.admin_email_layout.manage_button') }}
+                    </Link>
+                </Button>
             </div>
 
             <div class="flex flex-col gap-3 border-b border-border/70 p-4 @[900px]:flex-row @[900px]:items-center @[900px]:justify-between">

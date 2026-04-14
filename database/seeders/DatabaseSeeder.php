@@ -41,6 +41,7 @@ class DatabaseSeeder extends Seeder
         AppSetting::set('default_locale', 'nl');
         AppSetting::set('registration_enabled', '1');
 
-        // User::factory(10)->create();
+        $this->call(EmailLayoutSeeder::class);
+        $this->call(EmailTemplateSeeder::class);
     }
 }

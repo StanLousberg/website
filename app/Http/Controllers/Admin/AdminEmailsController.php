@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\EmailTemplateUpdateRequest;
 use App\Mail\EmailTemplateTestMail;
+use App\Models\EmailLayout;
 use App\Models\EmailTemplate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -126,13 +127,18 @@ class AdminEmailsController extends Controller
         $request->validate([
             'subject' => ['required', 'string', 'max:255'],
             'html' => ['nullable', 'string'],
+            'locale' => ['nullable', 'string'],
         ]);
 
         $subject = $request->string('subject')->value();
         $html = $request->string('html')->value();
+        $locale = $request->string('locale')->value() ?: app()->getLocale();
         $recipient = $request->user()->email;
 
-        Mail::to($recipient)->send(new EmailTemplateTestMail($subject, $html));
+        $layout = EmailLayout::forLocale($locale);
+        $fullHtml = $layout ? $layout->wrap($html) : $html;
+
+        Mail::to($recipient)->send(new EmailTemplateTestMail($subject, $fullHtml));
 
         return response()->json(['message' => 'ok']);
     }
