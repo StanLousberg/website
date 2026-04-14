@@ -135,6 +135,7 @@
     "pages.admin_emails.detail.description": "View the complete configuration of this email template.",
     "pages.admin_emails.detail.configuration_title": "Template configuration",
     "pages.admin_emails.detail.configuration_description": "Core metadata used to identify and manage this template.",
+    "pages.admin_emails.detail.overview_title": "Overview",
     "pages.admin_emails.detail.delivery_title": "Delivery integration",
     "pages.admin_emails.detail.delivery_description": "The route hook and notification class connected to this template.",
     "pages.admin_emails.detail.audit_title": "Audit trail",

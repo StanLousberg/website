@@ -135,6 +135,7 @@
     "pages.admin_emails.detail.description": "Bekijk hier de volledige configuratie van dit e-mailsjabloon.",
     "pages.admin_emails.detail.configuration_title": "Templateconfiguratie",
     "pages.admin_emails.detail.configuration_description": "Kerngegevens waarmee dit sjabloon wordt herkend en beheerd.",
+    "pages.admin_emails.detail.overview_title": "Overzicht",
     "pages.admin_emails.detail.delivery_title": "Verzendkoppeling",
     "pages.admin_emails.detail.delivery_description": "De route-hook en notificatieklasse die aan dit sjabloon zijn gekoppeld.",
     "pages.admin_emails.detail.audit_title": "Logboek",
