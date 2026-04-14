@@ -120,6 +120,8 @@ class AdminEmailsController extends Controller
             ['subject' => $validated['subject'], 'html' => $validated['html']],
         );
 
+        $emailTemplate->touch();
+
         return to_route('admin.emails.show', $emailTemplate);
     }
 

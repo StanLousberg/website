@@ -195,6 +195,26 @@ class EmailTemplateUpdateTest extends TestCase
             ->assertJsonValidationErrors('locale');
     }
 
+    public function test_updating_email_template_touches_updated_at(): void
+    {
+        $admin = $this->makeAdmin();
+        $template = $this->makeTemplate();
+
+        $originalUpdatedAt = $template->updated_at;
+
+        $this->travel(1)->minutes();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.emails.update', $template), [
+                'locale' => 'nl',
+                'subject' => 'Bijgewerkt onderwerp',
+                'html' => '<p>Test</p>',
+            ])
+            ->assertRedirect(route('admin.emails.show', $template));
+
+        $this->assertGreaterThan($originalUpdatedAt, $template->fresh()->updated_at);
+    }
+
     public function test_ensure_defaults_does_not_overwrite_enabled(): void
     {
         EmailTemplate::ensureDefaults();

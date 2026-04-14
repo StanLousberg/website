@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, router } from '@inertiajs/vue3';
+import { Form, Head, Link, router } from '@inertiajs/vue3';
 import { BadgeCheck, BadgeX, Eye, UserPlus, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import AdminUserController from '@/actions/App/Http/Controllers/Admin/UserController';
