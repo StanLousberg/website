@@ -143,6 +143,7 @@
     "pages.admin_emails.detail.created_label": "Created at",
     "pages.admin_emails.detail.updated_label": "Updated at",
     "pages.admin_emails.detail.language_label": "Language",
+    "pages.admin_emails.detail.test_sent": "Test email sent",
     "pages.admin_email_layout.breadcrumb": "Manage layout",
     "pages.admin_email_layout.meta_title": "Email layout",
     "pages.admin_email_layout.manage_button": "Manage layout",

@@ -204,4 +204,31 @@ class EmailLayoutTest extends TestCase
 
         Mail::assertNothingSent();
     }
+
+    public function test_layout_send_test_rejects_invalid_locale(): void
+    {
+        $admin = $this->makeAdmin();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.emails.layout.send-test'), ['locale' => 'fr'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('locale');
+    }
+
+    public function test_layout_send_test_subject_does_not_contain_duplicate_test_prefix(): void
+    {
+        Mail::fake();
+
+        $admin = $this->makeAdmin();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.emails.layout.send-test'), ['locale' => 'nl'])
+            ->assertOk();
+
+        Mail::assertSent(EmailTemplateTestMail::class, function (EmailTemplateTestMail $mail) {
+            $envelope = $mail->envelope();
+
+            return ! str_contains($envelope->subject, '[Test] [Test]');
+        });
+    }
 }

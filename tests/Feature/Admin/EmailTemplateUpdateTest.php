@@ -179,4 +179,31 @@ class EmailTemplateUpdateTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_send_test_rejects_invalid_locale(): void
+    {
+        $admin = $this->makeAdmin();
+        $template = $this->makeTemplate();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.emails.send-test', $template), [
+                'subject' => 'Test',
+                'html' => '<p>Test</p>',
+                'locale' => 'fr',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('locale');
+    }
+
+    public function test_ensure_defaults_does_not_overwrite_enabled(): void
+    {
+        EmailTemplate::ensureDefaults();
+
+        $template = EmailTemplate::where('key', 'auth.password_reset')->firstOrFail();
+        $template->update(['enabled' => false]);
+
+        EmailTemplate::ensureDefaults();
+
+        $this->assertFalse(EmailTemplate::where('key', 'auth.password_reset')->value('enabled'));
+    }
 }

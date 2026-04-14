@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -127,7 +128,7 @@ class AdminEmailsController extends Controller
         $request->validate([
             'subject' => ['required', 'string', 'max:255'],
             'html' => ['nullable', 'string'],
-            'locale' => ['nullable', 'string'],
+            'locale' => ['nullable', 'string', Rule::in(config('app.available_locales', []))],
         ]);
 
         $subject = $request->string('subject')->value();

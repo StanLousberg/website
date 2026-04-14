@@ -111,7 +111,7 @@ function sendTestEmail() {
     sendTestHttp.html = form.html;
     sendTestHttp.locale = selectedLocale.value;
     sendTestHttp.post(AdminEmailsController.sendTest.url(props.template.id), {
-        onSuccess: () => showStatus('Testemail verzonden'),
+        onSuccess: () => showStatus(trans('pages.admin_emails.detail.test_sent')),
     });
 }
 
@@ -345,6 +345,7 @@ watchEffect(() => {
             <div class="overflow-hidden rounded-md border border-border/70 bg-white">
                 <iframe
                     :srcdoc="previewHtml"
+                    sandbox=""
                     class="h-[60vh] w-full bg-white"
                     title="Email preview"
                 />

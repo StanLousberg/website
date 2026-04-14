@@ -22,10 +22,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('admin/emails', AdminEmailsController::class)->name('admin.emails');
         Route::get('admin/emails/layout', [AdminEmailLayoutController::class, 'edit'])->name('admin.emails.layout');
         Route::patch('admin/emails/layout', [AdminEmailLayoutController::class, 'update'])->name('admin.emails.layout.update');
-        Route::post('admin/emails/layout/send-test', [AdminEmailLayoutController::class, 'sendTest'])->name('admin.emails.layout.send-test');
+        Route::post('admin/emails/layout/send-test', [AdminEmailLayoutController::class, 'sendTest'])->name('admin.emails.layout.send-test')->middleware('throttle:10,1');
         Route::get('admin/emails/{emailTemplate}', [AdminEmailsController::class, 'show'])->name('admin.emails.show');
         Route::patch('admin/emails/{emailTemplate}', [AdminEmailsController::class, 'update'])->name('admin.emails.update');
-        Route::post('admin/emails/{emailTemplate}/send-test', [AdminEmailsController::class, 'sendTest'])->name('admin.emails.send-test');
+        Route::post('admin/emails/{emailTemplate}/send-test', [AdminEmailsController::class, 'sendTest'])->name('admin.emails.send-test')->middleware('throttle:10,1');
         Route::get('admin/settings', [AdminSettingsController::class, 'edit'])->name('admin.settings');
         Route::patch('admin/settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
         Route::get('admin/users', UsersController::class)->name('admin.users');

@@ -74,7 +74,7 @@ class EmailTemplate extends Model
         static::query()->upsert(
             static::defaultTemplates(),
             ['key'],
-            ['name', 'subject', 'category', 'notification_class', 'trigger_route', 'enabled']
+            ['name', 'subject', 'category', 'notification_class', 'trigger_route']
         );
     }
 }

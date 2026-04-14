@@ -222,6 +222,7 @@ const previewHtml = computed<string>(() => {
             <div class="overflow-hidden rounded-md border border-border/70 bg-white">
                 <iframe
                     :srcdoc="previewHtml"
+                    sandbox=""
                     class="h-[60vh] w-full bg-white"
                     title="Layout preview"
                 />

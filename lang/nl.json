@@ -142,6 +142,7 @@
     "pages.admin_emails.detail.status_label": "Status",
     "pages.admin_emails.detail.created_label": "Aangemaakt op",
     "pages.admin_emails.detail.updated_label": "Laatst gewijzigd op",
+    "pages.admin_emails.detail.test_sent": "Testemail verzonden",
     "pages.admin_emails.detail.language_label": "Taal",
     "pages.admin_email_layout.breadcrumb": "Layout beheren",
     "pages.admin_email_layout.meta_title": "E-mail layout",

@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -45,7 +46,7 @@ class AdminEmailLayoutController extends Controller
     public function sendTest(Request $request): JsonResponse
     {
         $request->validate([
-            'locale' => ['required', 'string'],
+            'locale' => ['required', 'string', Rule::in(config('app.available_locales', []))],
         ]);
 
         $locale = $request->string('locale')->value();
@@ -57,8 +58,8 @@ class AdminEmailLayoutController extends Controller
         $fullHtml = $layout ? $layout->wrap($placeholderBody) : $placeholderBody;
 
         $subject = $locale === 'nl'
-            ? '[Test] E-mail layout voorbeeld'
-            : '[Test] Email layout preview';
+            ? 'E-mail layout voorbeeld'
+            : 'Email layout preview';
 
         Mail::to($recipient)->send(new EmailTemplateTestMail($subject, $fullHtml));
 
