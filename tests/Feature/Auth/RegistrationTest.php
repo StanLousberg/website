@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\AppSetting;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -35,5 +37,76 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_registration_requires_name(): void
+    {
+        $this->post(route('register.store'), [
+            'name' => '',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors('name');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_requires_valid_email(): void
+    {
+        $this->post(route('register.store'), [
+            'name' => 'Test User',
+            'email' => 'not-an-email',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_requires_unique_email(): void
+    {
+        User::factory()->create(['email' => 'existing@example.com']);
+
+        $this->post(route('register.store'), [
+            'name' => 'Test User',
+            'email' => 'existing@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_requires_password_confirmation(): void
+    {
+        $this->post(route('register.store'), [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'different-password',
+        ])->assertSessionHasErrors('password');
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_screen_returns_404_when_registration_disabled(): void
+    {
+        AppSetting::set('registration_enabled', '0');
+
+        $this->get(route('register'))->assertNotFound();
+    }
+
+    public function test_registration_is_blocked_when_registration_disabled(): void
+    {
+        AppSetting::set('registration_enabled', '0');
+
+        $this->post(route('register.store'), [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertForbidden();
+
+        $this->assertGuest();
     }
 }

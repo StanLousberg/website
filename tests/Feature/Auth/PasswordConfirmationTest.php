@@ -30,4 +30,29 @@ class PasswordConfirmationTest extends TestCase
 
         $response->assertRedirect(route('login'));
     }
+
+    public function test_password_can_be_confirmed(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->post(route('password.confirm'), [
+                'password' => 'password',
+            ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect();
+    }
+
+    public function test_wrong_password_is_rejected(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->post(route('password.confirm'), [
+                'password' => 'wrong-password',
+            ]);
+
+        $response->assertSessionHasErrors('password');
+    }
 }
