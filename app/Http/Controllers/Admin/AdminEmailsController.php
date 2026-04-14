@@ -83,6 +83,13 @@ class AdminEmailsController extends Controller
 
     public function show(EmailTemplate $emailTemplate): Response
     {
+        $emailTemplate->load('translations');
+
+        $translations = $emailTemplate->translations
+            ->keyBy('locale')
+            ->map(fn ($t) => ['subject' => $t->subject, 'html' => $t->html])
+            ->toArray();
+
         return Inertia::render('admin/EmailTemplate', [
             'template' => [
                 'id' => $emailTemplate->id,
@@ -97,6 +104,7 @@ class AdminEmailsController extends Controller
                 'updatedAt' => $emailTemplate->updated_at?->format('d M Y H:i'),
                 'updatedAtIso' => $emailTemplate->updated_at?->toIso8601String(),
                 'html' => $emailTemplate->html,
+                'translations' => $translations,
             ],
         ]);
     }
@@ -105,7 +113,10 @@ class AdminEmailsController extends Controller
     {
         $validated = $request->validated();
 
-        $emailTemplate->update($validated);
+        $emailTemplate->translations()->updateOrCreate(
+            ['locale' => $validated['locale']],
+            ['subject' => $validated['subject'], 'html' => $validated['html']],
+        );
 
         return to_route('admin.emails.show', $emailTemplate);
     }

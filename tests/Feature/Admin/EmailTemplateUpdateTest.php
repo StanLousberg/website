@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Mail\EmailTemplateTestMail;
 use App\Models\EmailTemplate;
+use App\Models\EmailTemplateTranslation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -36,6 +37,7 @@ class EmailTemplateUpdateTest extends TestCase
         $template = $this->makeTemplate();
 
         $this->patch(route('admin.emails.update', $template), [
+            'locale' => 'nl',
             'subject' => 'Nieuw onderwerp',
             'html' => '<p>Test</p>',
         ])->assertRedirect(route('login'));
@@ -48,6 +50,7 @@ class EmailTemplateUpdateTest extends TestCase
 
         $this->actingAs($user)
             ->patch(route('admin.emails.update', $template), [
+                'locale' => 'nl',
                 'subject' => 'Nieuw onderwerp',
                 'html' => '<p>Test</p>',
             ])->assertForbidden();
@@ -60,16 +63,54 @@ class EmailTemplateUpdateTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('admin.emails.update', $template), [
+                'locale' => 'nl',
                 'subject' => 'Bijgewerkt onderwerp',
                 'html' => '<table><tr><td>Hallo!</td></tr></table>',
             ])
             ->assertRedirect(route('admin.emails.show', $template));
 
-        $this->assertDatabaseHas('email_templates', [
-            'id' => $template->id,
+        $this->assertDatabaseHas('email_template_translations', [
+            'email_template_id' => $template->id,
+            'locale' => 'nl',
             'subject' => 'Bijgewerkt onderwerp',
             'html' => '<table><tr><td>Hallo!</td></tr></table>',
         ]);
+    }
+
+    public function test_admin_can_update_multiple_locales_independently(): void
+    {
+        $admin = $this->makeAdmin();
+        $template = $this->makeTemplate();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.emails.update', $template), [
+                'locale' => 'nl',
+                'subject' => 'Nederlands onderwerp',
+                'html' => '<p>NL</p>',
+            ])
+            ->assertRedirect(route('admin.emails.show', $template));
+
+        $this->actingAs($admin)
+            ->patch(route('admin.emails.update', $template), [
+                'locale' => 'en',
+                'subject' => 'English subject',
+                'html' => '<p>EN</p>',
+            ])
+            ->assertRedirect(route('admin.emails.show', $template));
+
+        $this->assertDatabaseHas('email_template_translations', [
+            'email_template_id' => $template->id,
+            'locale' => 'nl',
+            'subject' => 'Nederlands onderwerp',
+        ]);
+
+        $this->assertDatabaseHas('email_template_translations', [
+            'email_template_id' => $template->id,
+            'locale' => 'en',
+            'subject' => 'English subject',
+        ]);
+
+        $this->assertSame(2, EmailTemplateTranslation::where('email_template_id', $template->id)->count());
     }
 
     public function test_update_requires_subject(): void
@@ -79,6 +120,7 @@ class EmailTemplateUpdateTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('admin.emails.update', $template), [
+                'locale' => 'nl',
                 'subject' => '',
                 'html' => '<p>Test</p>',
             ])
@@ -99,6 +141,7 @@ class EmailTemplateUpdateTest extends TestCase
                     ->where('id', $template->id)
                     ->where('key', $template->key)
                     ->where('subject', $template->subject)
+                    ->has('translations')
                     ->etc()
                 )
             );

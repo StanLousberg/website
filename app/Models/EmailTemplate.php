@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 class EmailTemplate extends Model
@@ -23,6 +24,16 @@ class EmailTemplate extends Model
         return [
             'enabled' => 'boolean',
         ];
+    }
+
+    public function translations(): HasMany
+    {
+        return $this->hasMany(EmailTemplateTranslation::class);
+    }
+
+    public function translationFor(string $locale): ?EmailTemplateTranslation
+    {
+        return $this->translations->firstWhere('locale', $locale);
     }
 
     /**

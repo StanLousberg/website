@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, setLayoutProps, useForm, useHttp } from '@inertiajs/vue3';
+import { Head, Link, setLayoutProps, useForm, useHttp, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     BadgeCheck,
@@ -8,11 +8,12 @@ import {
     PencilLine,
     Send,
 } from 'lucide-vue-next';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, ref, watch, watchEffect } from 'vue';
 import { trans } from 'laravel-vue-i18n';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+
 import admin from '@/routes/admin';
 import { show as adminEmailShow } from '@/routes/admin/emails';
 import AdminEmailsController from '@/actions/App/Http/Controllers/Admin/AdminEmailsController';
@@ -30,11 +31,26 @@ type EmailTemplateDetail = {
     updatedAt: string | null;
     updatedAtIso: string | null;
     html?: string | null;
+    translations: Record<string, { subject: string; html: string | null }>;
 };
 
 const props = defineProps<{
     template: EmailTemplateDetail;
 }>();
+
+const localeCountryCode: Record<string, string> = {
+    nl: 'nl',
+    en: 'gb',
+};
+
+const localeLabels: Record<string, string> = {
+    en: 'English',
+    nl: 'Nederlands',
+};
+
+const page = usePage();
+const availableLocales = page.props.locale.available as string[];
+const selectedLocale = ref<string>(page.props.locale.current);
 
 const categoryLabelMap: Record<EmailTemplateDetail['category'], string> = {
     account: 'pages.admin_emails.category.account',
@@ -63,8 +79,15 @@ function showStatus(message: string) {
 }
 
 const form = useForm({
-    subject: props.template.subject,
-    html: props.template.html ?? '',
+    locale: selectedLocale.value,
+    subject: props.template.translations[selectedLocale.value]?.subject ?? props.template.subject,
+    html: props.template.translations[selectedLocale.value]?.html ?? props.template.html ?? '',
+});
+
+watch(selectedLocale, (locale) => {
+    form.locale = locale;
+    form.subject = props.template.translations[locale]?.subject ?? props.template.subject;
+    form.html = props.template.translations[locale]?.html ?? props.template.html ?? '';
 });
 
 function submit() {
@@ -230,6 +253,24 @@ watchEffect(() => {
                     </div>
 
                     <form class="space-y-5 p-4" @submit.prevent="submit">
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap gap-2">
+                                <button
+                                    v-for="locale in availableLocales"
+                                    :key="locale"
+                                    type="button"
+                                    class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors"
+                                    :class="selectedLocale === locale
+                                        ? 'border-primary bg-primary/5 text-primary font-medium'
+                                        : 'border-border bg-background text-foreground hover:border-border/80 hover:bg-muted/50'"
+                                    @click="selectedLocale = locale"
+                                >
+                                    <span class="fi" :class="`fi-${localeCountryCode[locale] ?? locale}`" />
+                                    <span>{{ localeLabels[locale] ?? locale.toUpperCase() }}</span>
+                                </button>
+                            </div>
+                        </div>
+
                         <div class="space-y-2">
                             <label for="subject" class="text-sm font-medium text-foreground">
                                 {{ $t('pages.admin_emails.table.subject_label') }}

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class EmailTemplateUpdateRequest extends FormRequest
 {
@@ -18,6 +19,7 @@ class EmailTemplateUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'locale' => ['required', 'string', Rule::in(config('app.available_locales', []))],
             'subject' => ['required', 'string', 'max:255'],
             'html' => ['nullable', 'string'],
         ];
