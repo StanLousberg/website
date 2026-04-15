@@ -7,6 +7,10 @@ use Laravel\Fortify\Features;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected const DEFAULT_PASSWORD = 'Password123!';
+
+    protected const UPDATED_PASSWORD = 'NewPassword123!';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -19,5 +23,15 @@ abstract class TestCase extends BaseTestCase
         if (! Features::enabled($feature)) {
             $this->markTestSkipped($message ?? "Fortify feature [{$feature}] is not enabled.");
         }
+    }
+
+    protected function validPassword(): string
+    {
+        return self::DEFAULT_PASSWORD;
+    }
+
+    protected function updatedValidPassword(): string
+    {
+        return self::UPDATED_PASSWORD;
     }
 }

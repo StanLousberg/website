@@ -37,7 +37,7 @@ class PasswordConfirmationTest extends TestCase
 
         $response = $this->actingAs($user)
             ->post(route('password.confirm'), [
-                'password' => 'password',
+                'password' => $this->validPassword(),
             ]);
 
         $response->assertSessionHasNoErrors();

@@ -25,7 +25,7 @@ class AuthenticationTest extends TestCase
 
         $response = $this->post(route('login.store'), [
             'email' => $user->email,
-            'password' => 'password',
+            'password' => $this->validPassword(),
         ]);
 
         $this->assertAuthenticated();
@@ -51,7 +51,7 @@ class AuthenticationTest extends TestCase
 
         $response = $this->post(route('login'), [
             'email' => $user->email,
-            'password' => 'password',
+            'password' => $this->validPassword(),
         ]);
 
         $response->assertRedirect(route('two-factor.login'));

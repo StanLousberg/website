@@ -85,15 +85,18 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
+        Password::defaults(function (): Password {
+            $password = Password::min(12)
                 ->mixedCase()
-                ->letters()
                 ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
-        );
+                ->symbols();
+
+            if (app()->isProduction()) {
+                $password->uncompromised();
+            }
+
+            return $password;
+        });
 
         Event::listen(Login::class, function (Login $event): void {
             if (! Schema::hasColumn('users', 'last_seen_at')) {

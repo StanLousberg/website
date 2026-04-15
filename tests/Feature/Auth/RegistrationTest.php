@@ -31,8 +31,8 @@ class RegistrationTest extends TestCase
         $response = $this->post(route('register.store'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
         ]);
 
         $this->assertAuthenticated();
@@ -44,8 +44,8 @@ class RegistrationTest extends TestCase
         $this->post(route('register.store'), [
             'name' => '',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
         ])->assertSessionHasErrors('name');
 
         $this->assertGuest();
@@ -56,8 +56,8 @@ class RegistrationTest extends TestCase
         $this->post(route('register.store'), [
             'name' => 'Test User',
             'email' => 'not-an-email',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
         ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
@@ -70,8 +70,8 @@ class RegistrationTest extends TestCase
         $this->post(route('register.store'), [
             'name' => 'Test User',
             'email' => 'existing@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
         ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
@@ -82,7 +82,7 @@ class RegistrationTest extends TestCase
         $this->post(route('register.store'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'password' => 'password',
+            'password' => $this->validPassword(),
             'password_confirmation' => 'different-password',
         ])->assertSessionHasErrors('password');
 
@@ -103,9 +103,21 @@ class RegistrationTest extends TestCase
         $this->post(route('register.store'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
         ])->assertForbidden();
+
+        $this->assertGuest();
+    }
+
+    public function test_registration_requires_a_strong_password(): void
+    {
+        $this->post(route('register.store'), [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('password');
 
         $this->assertGuest();
     }

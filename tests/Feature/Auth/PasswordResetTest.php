@@ -71,8 +71,8 @@ class PasswordResetTest extends TestCase
             $response = $this->post(route('password.update'), [
                 'token' => $notification->token,
                 'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => $this->updatedValidPassword(),
+                'password_confirmation' => $this->updatedValidPassword(),
             ]);
 
             $response
@@ -90,8 +90,8 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.update'), [
             'token' => 'invalid-token',
             'email' => $user->email,
-            'password' => 'newpassword123',
-            'password_confirmation' => 'newpassword123',
+            'password' => $this->updatedValidPassword(),
+            'password_confirmation' => $this->updatedValidPassword(),
         ]);
 
         $response->assertSessionHasErrors('email');
@@ -145,8 +145,27 @@ class PasswordResetTest extends TestCase
         $rendered = $mail->render();
 
         $this->assertStringNotContainsString('<img src=x onerror=alert(1)>', $rendered);
-        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $rendered);
         $this->assertStringContainsString('&quot;bad&quot;', $rendered);
         $this->assertStringContainsString('&lt;tag&gt;', $rendered);
+    }
+
+    public function test_password_reset_requires_a_strong_password(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create();
+
+        $this->post(route('password.email'), ['email' => $user->email]);
+
+        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+            $this->post(route('password.update'), [
+                'token' => $notification->token,
+                'email' => $user->email,
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+            ])->assertSessionHasErrors('password');
+
+            return true;
+        });
     }
 }

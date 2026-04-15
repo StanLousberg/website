@@ -220,8 +220,8 @@ class UsersTest extends TestCase
         $this->post(route('admin.users.store'), [
             'name' => 'New User',
             'email' => 'new@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
             'role' => 'gebruiker',
         ])->assertRedirect(route('login'));
     }
@@ -234,8 +234,8 @@ class UsersTest extends TestCase
             ->post(route('admin.users.store'), [
                 'name' => 'New User',
                 'email' => 'new@example.com',
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => $this->validPassword(),
+                'password_confirmation' => $this->validPassword(),
                 'role' => 'gebruiker',
             ])->assertForbidden();
     }
@@ -248,8 +248,8 @@ class UsersTest extends TestCase
             ->post(route('admin.users.store'), [
                 'name' => 'New User',
                 'email' => 'new@example.com',
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => $this->validPassword(),
+                'password_confirmation' => $this->validPassword(),
                 'role' => 'gebruiker',
             ]);
 
@@ -267,8 +267,8 @@ class UsersTest extends TestCase
             ->post(route('admin.users.store'), [
                 'name' => 'Second Admin',
                 'email' => 'admin2@example.com',
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => $this->validPassword(),
+                'password_confirmation' => $this->validPassword(),
                 'role' => 'admin',
             ])->assertRedirect();
 
@@ -284,8 +284,8 @@ class UsersTest extends TestCase
             ->post(route('admin.users.store'), [
                 'name' => '',
                 'email' => 'new@example.com',
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => $this->validPassword(),
+                'password_confirmation' => $this->validPassword(),
                 'role' => 'gebruiker',
             ])->assertSessionHasErrors('name');
     }
@@ -299,8 +299,8 @@ class UsersTest extends TestCase
             ->post(route('admin.users.store'), [
                 'name' => 'New User',
                 'email' => 'existing@example.com',
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => $this->validPassword(),
+                'password_confirmation' => $this->validPassword(),
                 'role' => 'gebruiker',
             ])->assertSessionHasErrors('email');
     }
@@ -313,7 +313,7 @@ class UsersTest extends TestCase
             ->post(route('admin.users.store'), [
                 'name' => 'New User',
                 'email' => 'new@example.com',
-                'password' => 'password',
+                'password' => $this->validPassword(),
                 'password_confirmation' => 'different-password',
                 'role' => 'gebruiker',
             ])->assertSessionHasErrors('password');
@@ -389,12 +389,26 @@ class UsersTest extends TestCase
             ->patch(route('admin.users.update', $user), [
                 'name' => $user->name,
                 'email' => $user->email,
-                'password' => 'new-password',
-                'password_confirmation' => 'new-password',
+                'password' => $this->updatedValidPassword(),
+                'password_confirmation' => $this->updatedValidPassword(),
                 'role' => 'gebruiker',
             ])->assertRedirect(route('admin.users.show', $user));
 
-        $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
+        $this->assertTrue(Hash::check($this->updatedValidPassword(), $user->refresh()->password));
+    }
+
+    public function test_admin_cannot_create_a_user_with_a_weak_password(): void
+    {
+        $admin = $this->makeAdmin();
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'New User',
+                'email' => 'new@example.com',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+                'role' => 'gebruiker',
+            ])->assertSessionHasErrors('password');
     }
 
     public function test_admin_can_promote_user_to_admin(): void

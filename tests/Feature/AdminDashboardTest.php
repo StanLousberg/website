@@ -414,8 +414,8 @@ class AdminDashboardTest extends TestCase
                 'name' => 'New User',
                 'email' => 'newuser@example.com',
                 'role' => 'gebruiker',
-                'password' => 'password-123!',
-                'password_confirmation' => 'password-123!',
+                'password' => $this->validPassword(),
+                'password_confirmation' => $this->validPassword(),
             ])
             ->assertRedirect();
 
@@ -437,8 +437,8 @@ class AdminDashboardTest extends TestCase
                 'name' => 'New Admin',
                 'email' => 'newadmin@example.com',
                 'role' => 'admin',
-                'password' => 'password-123!',
-                'password_confirmation' => 'password-123!',
+                'password' => $this->validPassword(),
+                'password_confirmation' => $this->validPassword(),
             ])
             ->assertRedirect();
 
@@ -460,8 +460,8 @@ class AdminDashboardTest extends TestCase
                 'name' => 'Duplicate',
                 'email' => 'taken@example.com',
                 'role' => 'gebruiker',
-                'password' => 'password-123!',
-                'password_confirmation' => 'password-123!',
+                'password' => $this->validPassword(),
+                'password_confirmation' => $this->validPassword(),
             ])
             ->assertSessionHasErrors('email');
     }
@@ -526,8 +526,8 @@ class AdminDashboardTest extends TestCase
                 'name' => 'Updated User',
                 'email' => 'updated@example.com',
                 'role' => 'editor',
-                'password' => 'new-password-123',
-                'password_confirmation' => 'new-password-123',
+                'password' => $this->updatedValidPassword(),
+                'password_confirmation' => $this->updatedValidPassword(),
             ])
             ->assertRedirect(route('admin.users.show', $member));
 
@@ -537,7 +537,7 @@ class AdminDashboardTest extends TestCase
         $this->assertSame('updated@example.com', $member->email);
         $this->assertNull($member->email_verified_at);
         $this->assertTrue($member->hasRole('editor'));
-        $this->assertTrue(password_verify('new-password-123', $member->password));
+        $this->assertTrue(password_verify($this->updatedValidPassword(), $member->password));
     }
 
     public function test_changing_a_managed_users_password_invalidates_their_sessions(): void
@@ -563,8 +563,8 @@ class AdminDashboardTest extends TestCase
                 'name' => $member->name,
                 'email' => $member->email,
                 'role' => 'gebruiker',
-                'password' => 'new-password-123',
-                'password_confirmation' => 'new-password-123',
+                'password' => $this->updatedValidPassword(),
+                'password_confirmation' => $this->updatedValidPassword(),
             ])
             ->assertRedirect(route('admin.users.show', $member));
 
