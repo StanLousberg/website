@@ -18,6 +18,7 @@ class AdminSettingsController extends Controller
             'availableLocales' => config('app.available_locales', []),
             'currentDefaultLocale' => AppSetting::get('default_locale'),
             'registrationEnabled' => AppSetting::get('registration_enabled', '1') === '1',
+            'footerSocialLinks' => AppSetting::footerSocialLinks(),
         ]);
     }
 
@@ -25,8 +26,17 @@ class AdminSettingsController extends Controller
     {
         $validated = $request->validated();
 
-        AppSetting::set('default_locale', $validated['default_locale']);
-        AppSetting::set('registration_enabled', $validated['registration_enabled'] ? '1' : '0');
+        if (array_key_exists('default_locale', $validated)) {
+            AppSetting::set('default_locale', $validated['default_locale']);
+        }
+
+        if (array_key_exists('registration_enabled', $validated)) {
+            AppSetting::set('registration_enabled', $validated['registration_enabled'] ? '1' : '0');
+        }
+
+        if (array_key_exists('social_links', $validated)) {
+            AppSetting::setFooterSocialLinks($validated['social_links']);
+        }
 
         return to_route('admin.settings');
     }

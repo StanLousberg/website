@@ -13,6 +13,21 @@ class AdminSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * @return array<int, array{key: string, enabled: bool, url: string}>
+     */
+    private function socialLinksPayload(): array
+    {
+        return collect(AppSetting::footerSocialLinks())
+            ->map(fn (array $link): array => [
+                'key' => $link['key'],
+                'enabled' => $link['enabled'],
+                'url' => $link['url'],
+            ])
+            ->values()
+            ->all();
+    }
+
     private function makeAdmin(): User
     {
         Role::findOrCreate('admin');
@@ -41,6 +56,8 @@ class AdminSettingsTest extends TestCase
     {
         AppSetting::set('default_locale', 'nl');
         AppSetting::set('registration_enabled', '1');
+        AppSetting::set('footer_social_github_enabled', '1');
+        AppSetting::set('footer_social_github_url', 'https://github.com/example');
 
         $this->actingAs($this->makeAdmin())
             ->get(route('admin.settings'))
@@ -50,6 +67,9 @@ class AdminSettingsTest extends TestCase
                 ->where('currentDefaultLocale', 'nl')
                 ->where('registrationEnabled', true)
                 ->has('availableLocales')
+                ->has('footerSocialLinks', 5)
+                ->where('footerSocialLinks.0.key', 'github')
+                ->where('footerSocialLinks.0.url', 'https://github.com/example')
             );
     }
 
@@ -61,7 +81,6 @@ class AdminSettingsTest extends TestCase
         $this->actingAs($this->makeAdmin())
             ->patch(route('admin.settings.update'), [
                 'default_locale' => 'en',
-                'registration_enabled' => true,
             ])
             ->assertRedirect(route('admin.settings'));
 
@@ -76,7 +95,6 @@ class AdminSettingsTest extends TestCase
         $this->actingAs($this->makeAdmin())
             ->patch(route('admin.settings.update'), [
                 'default_locale' => null,
-                'registration_enabled' => true,
             ])
             ->assertRedirect(route('admin.settings'));
 
@@ -90,12 +108,55 @@ class AdminSettingsTest extends TestCase
 
         $this->actingAs($this->makeAdmin())
             ->patch(route('admin.settings.update'), [
-                'default_locale' => 'nl',
                 'registration_enabled' => false,
             ])
             ->assertRedirect(route('admin.settings'));
 
         $this->assertSame('0', AppSetting::get('registration_enabled'));
+    }
+
+    public function test_admin_can_update_footer_social_links(): void
+    {
+        AppSetting::set('registration_enabled', '1');
+        AppSetting::set('default_locale', 'nl');
+
+        $socialLinks = collect($this->socialLinksPayload())
+            ->map(function (array $link): array {
+                if ($link['key'] === 'linkedin') {
+                    return [
+                        'key' => $link['key'],
+                        'enabled' => true,
+                        'url' => 'https://linkedin.com/company/example',
+                    ];
+                }
+
+                if ($link['key'] === 'facebook') {
+                    return [
+                        'key' => $link['key'],
+                        'enabled' => false,
+                        'url' => 'https://facebook.com/example',
+                    ];
+                }
+
+                return [
+                    'key' => $link['key'],
+                    'enabled' => $link['enabled'],
+                    'url' => $link['url'],
+                ];
+            })
+            ->values()
+            ->all();
+
+        $this->actingAs($this->makeAdmin())
+            ->patch(route('admin.settings.update'), [
+                'social_links' => $socialLinks,
+            ])
+            ->assertRedirect(route('admin.settings'));
+
+        $this->assertSame('1', AppSetting::get('footer_social_linkedin_enabled'));
+        $this->assertSame('https://linkedin.com/company/example', AppSetting::get('footer_social_linkedin_url'));
+        $this->assertSame('0', AppSetting::get('footer_social_facebook_enabled'));
+        $this->assertSame('https://facebook.com/example', AppSetting::get('footer_social_facebook_url'));
     }
 
     public function test_invalid_locale_is_rejected(): void
@@ -107,8 +168,42 @@ class AdminSettingsTest extends TestCase
             ->patch(route('admin.settings.update'), [
                 'default_locale' => 'xx',
                 'registration_enabled' => true,
+                'social_links' => $this->socialLinksPayload(),
             ])
             ->assertSessionHasErrors('default_locale');
+    }
+
+    public function test_invalid_social_link_url_is_rejected(): void
+    {
+        AppSetting::set('default_locale', 'nl');
+        AppSetting::set('registration_enabled', '1');
+
+        $socialLinks = collect($this->socialLinksPayload())
+            ->map(function (array $link): array {
+                if ($link['key'] === 'facebook') {
+                    return [
+                        'key' => $link['key'],
+                        'enabled' => true,
+                        'url' => 'not-a-valid-url',
+                    ];
+                }
+
+                return [
+                    'key' => $link['key'],
+                    'enabled' => $link['enabled'],
+                    'url' => $link['url'],
+                ];
+            })
+            ->values()
+            ->all();
+
+        $this->actingAs($this->makeAdmin())
+            ->patch(route('admin.settings.update'), [
+                'default_locale' => 'nl',
+                'registration_enabled' => true,
+                'social_links' => $socialLinks,
+            ])
+            ->assertSessionHasErrors('social_links.1.url');
     }
 
     public function test_locale_showpicker_is_true_when_no_default_and_no_cookie(): void
@@ -130,6 +225,24 @@ class AdminSettingsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('locale.showPicker', false)
+            );
+    }
+
+    public function test_footer_social_links_are_shared_with_public_pages(): void
+    {
+        AppSetting::set('footer_social_linkedin_enabled', '1');
+        AppSetting::set('footer_social_linkedin_url', 'https://linkedin.com/company/example');
+        AppSetting::set('footer_social_github_enabled', '0');
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('footer.socialLinks', 5)
+                ->where('footer.socialLinks.0.key', 'github')
+                ->where('footer.socialLinks.0.enabled', false)
+                ->where('footer.socialLinks.3.key', 'linkedin')
+                ->where('footer.socialLinks.3.enabled', true)
+                ->where('footer.socialLinks.3.url', 'https://linkedin.com/company/example')
             );
     }
 }

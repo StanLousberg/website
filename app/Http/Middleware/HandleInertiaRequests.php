@@ -72,6 +72,9 @@ class HandleInertiaRequests extends Middleware
                 'available' => $availableLocales,
                 'showPicker' => $showPicker,
             ],
+            'footer' => [
+                'socialLinks' => AppSetting::footerSocialLinks(),
+            ],
             'showCookieConsent' => $showCookieConsent,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
