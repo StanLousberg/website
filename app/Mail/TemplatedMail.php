@@ -39,7 +39,7 @@ class TemplatedMail extends Mailable
         $fullHtml = $layout ? $layout->wrap($html) : $html;
 
         return new Content(
-            htmlString: new HtmlString($this->replaceVariables($fullHtml ?: '<p></p>')),
+            htmlString: new HtmlString($this->replaceVariables($fullHtml ?: '<p></p>', true)),
         );
     }
 
@@ -67,12 +67,19 @@ class TemplatedMail extends Mailable
     /**
      * @param  array<string, string>  $variables
      */
-    private function replaceVariables(string $content): string
+    private function replaceVariables(string $content, bool $escapeHtml = false): string
     {
         foreach ($this->variables as $key => $value) {
-            $content = str_replace('{'.$key.'}', $value, $content);
+            $content = str_replace('{'.$key.'}', $this->sanitizeVariable($value, $escapeHtml), $content);
         }
 
         return $content;
+    }
+
+    private function sanitizeVariable(string $value, bool $escapeHtml): string
+    {
+        $value = str_replace(["\r", "\n"], ' ', $value);
+
+        return $escapeHtml ? e($value) : $value;
     }
 }

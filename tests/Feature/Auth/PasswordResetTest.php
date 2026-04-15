@@ -128,4 +128,25 @@ class PasswordResetTest extends TestCase
         $this->assertNotEmpty($envelope->subject);
         $this->assertInstanceOf(Content::class, $content);
     }
+
+    public function test_templated_mail_escapes_html_in_replaced_variables(): void
+    {
+        $this->seed(EmailTemplateSeeder::class);
+
+        $template = EmailTemplate::where('key', 'auth.password_reset')
+            ->with('translations')
+            ->firstOrFail();
+
+        $mail = new TemplatedMail($template, 'nl', [
+            'url' => 'https://example.com/reset?token="bad"&x=<tag>',
+            'name' => '<img src=x onerror=alert(1)>',
+        ]);
+
+        $rendered = $mail->render();
+
+        $this->assertStringNotContainsString('<img src=x onerror=alert(1)>', $rendered);
+        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $rendered);
+        $this->assertStringContainsString('&quot;bad&quot;', $rendered);
+        $this->assertStringContainsString('&lt;tag&gt;', $rendered);
+    }
 }

@@ -34,7 +34,7 @@ class AdminLegalController extends Controller
     {
         $validated = $request->validated();
 
-        LegalContent::setContent(LegalContent::TERMS, $locale, $validated['content']);
+        LegalContent::setContent(LegalContent::TERMS, $validated['locale'], $validated['content']);
 
         return to_route('admin.legal')->with('flash.success', __('pages.admin_legal.saved'));
     }
@@ -43,7 +43,7 @@ class AdminLegalController extends Controller
     {
         $validated = $request->validated();
 
-        LegalContent::setContent(LegalContent::PRIVACY, $locale, $validated['content']);
+        LegalContent::setContent(LegalContent::PRIVACY, $validated['locale'], $validated['content']);
 
         return to_route('admin.legal')->with('flash.success', __('pages.admin_legal.saved'));
     }

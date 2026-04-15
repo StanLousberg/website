@@ -115,6 +115,24 @@ class AdminLegalTest extends TestCase
             ->assertSessionHasErrors('content');
     }
 
+    public function test_updating_terms_requires_a_supported_locale(): void
+    {
+        $this->actingAs($this->makeAdmin())
+            ->patch(route('admin.legal.terms.update', 'fr'), [
+                'content' => 'Unsupported locale terms.',
+            ])
+            ->assertSessionHasErrors('locale');
+    }
+
+    public function test_updating_privacy_requires_a_supported_locale(): void
+    {
+        $this->actingAs($this->makeAdmin())
+            ->patch(route('admin.legal.privacy.update', 'fr'), [
+                'content' => 'Unsupported locale privacy.',
+            ])
+            ->assertSessionHasErrors('locale');
+    }
+
     public function test_non_admin_cannot_update_terms(): void
     {
         $user = User::factory()->create();

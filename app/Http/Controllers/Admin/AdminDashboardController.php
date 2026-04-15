@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -49,6 +48,7 @@ class AdminDashboardController extends Controller
      */
     private function buildUserGrowthChart(): array
     {
+        $windowStart = now()->startOfWeek()->subWeeks(7);
         $weeks = collect(range(7, 0))->map(fn (int $weeksAgo): CarbonInterface => now()->startOfWeek()->subWeeks($weeksAgo));
 
         $labels = $weeks->map(fn (CarbonInterface $weekStart): string => $weekStart->format('d M'))->all();
@@ -57,7 +57,7 @@ class AdminDashboardController extends Controller
             DB::raw('YEARWEEK(created_at, 1) as yw'),
             DB::raw('COUNT(*) as count')
         )
-            ->where('created_at', '>=', now()->startOfWeek()->subWeeks(7))
+            ->where('created_at', '>=', $windowStart)
             ->groupBy('yw')
             ->pluck('count', 'yw');
 
@@ -66,28 +66,21 @@ class AdminDashboardController extends Controller
             DB::raw('COUNT(*) as count')
         )
             ->whereNotNull('last_seen_at')
-            ->where('last_seen_at', '>=', now()->startOfWeek()->subWeeks(7))
+            ->where('last_seen_at', '>=', $windowStart)
             ->groupBy('yw')
             ->pluck('count', 'yw');
 
-        // Build a cumulative total per week snapshot
-        $cumulativeTotals = $this->buildCumulativeTotals($weeks);
+        $baselineTotal = User::where('created_at', '<', $windowStart)->count();
+        $runningTotal = $baselineTotal;
 
         $newUsers = $weeks->map(fn (CarbonInterface $weekStart): int => (int) ($newUsersPerWeek[$weekStart->format('oW')] ?? 0))->all();
         $activeUsers = $weeks->map(fn (CarbonInterface $weekStart): int => (int) ($activeUsersPerWeek[$weekStart->format('oW')] ?? 0))->all();
-        $totalUsers = $cumulativeTotals->all();
+        $totalUsers = $weeks->map(function (CarbonInterface $weekStart) use (&$runningTotal, $newUsersPerWeek): int {
+            $runningTotal += (int) ($newUsersPerWeek[$weekStart->format('oW')] ?? 0);
+
+            return $runningTotal;
+        })->all();
 
         return compact('labels', 'newUsers', 'activeUsers', 'totalUsers');
-    }
-
-    /**
-     * @param  Collection<int, CarbonInterface>  $weeks
-     * @return Collection<int, int>
-     */
-    private function buildCumulativeTotals(Collection $weeks): Collection
-    {
-        return $weeks->map(function (CarbonInterface $weekStart): int {
-            return User::where('created_at', '<=', $weekStart->copy()->endOfWeek())->count();
-        });
     }
 }

@@ -64,6 +64,9 @@ class UserController extends Controller
     public function update(UserUpdateRequest $request, User $user): RedirectResponse
     {
         $validated = $request->validated();
+        $role = Str::lower($validated['role']);
+
+        $this->ensureAdminRoleCanBeRemoved($user, $role);
 
         $user->fill([
             'name' => $validated['name'],
@@ -85,8 +88,6 @@ class UserController extends Controller
         if ($passwordChanged) {
             DB::table('sessions')->where('user_id', $user->id)->delete();
         }
-
-        $role = Str::lower($validated['role']);
 
         if ($role === 'gebruiker') {
             $user->syncRoles([]);
@@ -141,6 +142,19 @@ class UserController extends Controller
         return to_route('admin.users');
     }
 
+    private function ensureAdminRoleCanBeRemoved(User $user, string $role): void
+    {
+        if (! $user->hasRole('admin') || $role === 'admin') {
+            return;
+        }
+
+        $otherAdminExists = User::role('admin')
+            ->where('users.id', '!=', $user->id)
+            ->exists();
+
+        abort_unless($otherAdminExists, 403);
+    }
+
     /**
      * Build the detail payload for a user.
      *
@@ -180,6 +194,7 @@ class UserController extends Controller
             'lastSeenState' => $lastSeenState,
             'twoFactorEnabled' => $user->two_factor_confirmed_at !== null,
             'canDelete' => ! $isLastAdmin,
+            'canManageRole' => ! $isLastAdmin || ! $user->hasRole('admin'),
         ];
     }
 

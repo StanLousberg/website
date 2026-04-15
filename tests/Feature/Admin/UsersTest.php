@@ -193,6 +193,7 @@ class UsersTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('user.canDelete', false)
+                ->where('user.canManageRole', false)
             );
     }
 
@@ -206,6 +207,7 @@ class UsersTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('user.canDelete', true)
+                ->where('user.canManageRole', true)
             );
     }
 
@@ -424,6 +426,21 @@ class UsersTest extends TestCase
             ])->assertRedirect(route('admin.users.show', $admin2));
 
         $this->assertFalse($admin2->refresh()->hasRole('admin'));
+    }
+
+    public function test_last_admin_cannot_be_demoted_to_gebruiker(): void
+    {
+        $admin = $this->makeAdmin();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.update', $admin), [
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'role' => 'gebruiker',
+            ])
+            ->assertForbidden();
+
+        $this->assertTrue($admin->fresh()->hasRole('admin'));
     }
 
     public function test_update_requires_unique_email_ignoring_own(): void

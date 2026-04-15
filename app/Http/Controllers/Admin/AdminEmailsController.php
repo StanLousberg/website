@@ -22,8 +22,6 @@ class AdminEmailsController extends Controller
      */
     public function __invoke(Request $request): Response
     {
-        EmailTemplate::ensureDefaults();
-
         $search = $request->string('search')->trim()->value();
         $availableCategories = EmailTemplate::query()
             ->when($search, fn ($query) => $query->where(function ($query) use ($search) {
