@@ -111,9 +111,9 @@ createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'Welcome':
             case name === 'Error':
                 return null;
+            case name === 'Home':
             case name === 'TermsOfService':
             case name === 'PrivacyPolicy':
                 return GuestLayout;

@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { Form, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { store } from '@/routes/cookie-consent';
 
 const page = usePage();
+const hasMounted = ref(false);
 
 const isOpen = computed(
     () => page.props.showCookieConsent === true && page.props.locale.showPicker === false,
 );
 
 const showDetails = ref(false);
+
+onMounted(() => {
+    hasMounted.value = true;
+});
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport v-if="hasMounted" to="body">
         <div
             v-if="isOpen"
             class="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center"
@@ -87,4 +92,3 @@ const showDetails = ref(false);
         </div>
     </Teleport>
 </template>
-

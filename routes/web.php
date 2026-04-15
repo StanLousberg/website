@@ -12,7 +12,7 @@ use App\Http\Controllers\GuestLocaleController;
 use App\Http\Controllers\LegalPageController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::inertia('/', 'Home')->name('home');
 Route::get('terms-of-service', [LegalPageController::class, 'terms'])->name('terms-of-service');
 Route::get('privacy-policy', [LegalPageController::class, 'privacy'])->name('privacy-policy');
 
