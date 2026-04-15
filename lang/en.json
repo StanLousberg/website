@@ -27,6 +27,7 @@
     "navigation.admin_emails": "Emails",
     "navigation.admin_email_templates": "Email templates",
     "navigation.admin_settings": "Settings",
+    "navigation.admin_legal": "Legal",
     "navigation.admin_system": "System",
     "navigation.admin_system_label": "System",
     "navigation.repository": "Repository",
@@ -483,5 +484,19 @@
     "validation.attributes.password_confirmation": "password confirmation",
     "validation.attributes.current_password": "current password",
     "validation.custom.email.unique": "This email address is already in use.",
-    "validation.custom.password.min": "The password must be at least :min characters."
+    "validation.custom.password.min": "The password must be at least :min characters.",
+    "pages.admin_legal.breadcrumb": "Legal",
+    "pages.admin_legal.meta_title": "Legal",
+    "pages.admin_legal.saved": "Saved.",
+    "pages.admin_legal.last_updated": "Last updated:",
+    "pages.admin_legal.terms_title": "Terms of Service",
+    "pages.admin_legal.terms_description": "Manage the terms of service shown to users.",
+    "pages.admin_legal.terms_placeholder": "Enter the terms of service here...",
+    "pages.admin_legal.privacy_title": "Privacy Policy",
+    "pages.admin_legal.privacy_description": "Manage the privacy policy shown to users.",
+    "pages.admin_legal.privacy_placeholder": "Enter the privacy policy here...",
+    "pages.admin_legal.confirm_terms_title": "Save Terms of Service?",
+    "pages.admin_legal.confirm_privacy_title": "Save Privacy Policy?",
+    "pages.admin_legal.confirm_updated_at_warning": "Saving this document will update the 'last updated' timestamp. Users may see this date change on the public page.",
+    "pages.admin_legal.confirm_email_warning": "Important: after saving, you must manually send an email to all users to notify them of the changes."
 }

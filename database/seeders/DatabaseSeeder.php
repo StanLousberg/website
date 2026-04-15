@@ -34,5 +34,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(EmailLayoutSeeder::class);
         $this->call(EmailTemplateSeeder::class);
+        $this->call(LegalContentSeeder::class);
     }
 }

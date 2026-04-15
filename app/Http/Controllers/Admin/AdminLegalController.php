@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AdminLegalUpdateRequest;
+use App\Models\LegalContent;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AdminLegalController extends Controller
+{
+    public function edit(Request $request): Response
+    {
+        $availableLocales = config('app.available_locales', []);
+
+        $contents = [];
+        foreach ($availableLocales as $locale) {
+            $contents[$locale] = [
+                LegalContent::TERMS => LegalContent::getPageData(LegalContent::TERMS, $locale),
+                LegalContent::PRIVACY => LegalContent::getPageData(LegalContent::PRIVACY, $locale),
+            ];
+        }
+
+        return Inertia::render('admin/Legal', [
+            'availableLocales' => $availableLocales,
+            'contents' => $contents,
+        ]);
+    }
+
+    public function updateTerms(AdminLegalUpdateRequest $request, string $locale): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        LegalContent::setContent(LegalContent::TERMS, $locale, $validated['content']);
+
+        return to_route('admin.legal')->with('flash.success', __('pages.admin_legal.saved'));
+    }
+
+    public function updatePrivacy(AdminLegalUpdateRequest $request, string $locale): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        LegalContent::setContent(LegalContent::PRIVACY, $locale, $validated['content']);
+
+        return to_route('admin.legal')->with('flash.success', __('pages.admin_legal.saved'));
+    }
+}

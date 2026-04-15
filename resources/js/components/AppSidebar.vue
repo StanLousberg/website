@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { LayoutDashboard, LayoutGrid, Mail, Settings, Users } from 'lucide-vue-next';
+import { LayoutDashboard, LayoutGrid, Mail, Scale, Settings, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavGroup from '@/components/NavGroup.vue';
@@ -61,6 +61,11 @@ const adminSystemGroup = computed(() =>
                           title: 'navigation.admin_settings',
                           href: admin.settings.url(),
                           icon: Settings,
+                      },
+                      {
+                          title: 'navigation.admin_legal',
+                          href: admin.legal.url(),
+                          icon: Scale,
                       },
                   ],
               },

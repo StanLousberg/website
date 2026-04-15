@@ -27,6 +27,7 @@
     "navigation.admin_emails": "E-mails",
     "navigation.admin_email_templates": "E-mail templates",
     "navigation.admin_settings": "Instellingen",
+    "navigation.admin_legal": "Juridisch",
     "navigation.admin_system": "Systeem",
     "navigation.admin_system_label": "Systeem",
     "navigation.repository": "Repository",
@@ -483,5 +484,19 @@
     "validation.attributes.password_confirmation": "wachtwoordbevestiging",
     "validation.attributes.current_password": "huidig wachtwoord",
     "validation.custom.email.unique": "Dit e-mailadres is al in gebruik.",
-    "validation.custom.password.min": "Het wachtwoord moet minimaal :min tekens bevatten."
+    "validation.custom.password.min": "Het wachtwoord moet minimaal :min tekens bevatten.",
+    "pages.admin_legal.breadcrumb": "Juridisch",
+    "pages.admin_legal.meta_title": "Juridisch",
+    "pages.admin_legal.saved": "Opgeslagen.",
+    "pages.admin_legal.last_updated": "Laatste wijziging:",
+    "pages.admin_legal.terms_title": "Algemene voorwaarden",
+    "pages.admin_legal.terms_description": "Beheer de algemene voorwaarden die aan gebruikers worden getoond.",
+    "pages.admin_legal.terms_placeholder": "Voer hier de algemene voorwaarden in...",
+    "pages.admin_legal.privacy_title": "Privacybeleid",
+    "pages.admin_legal.privacy_description": "Beheer het privacybeleid dat aan gebruikers wordt getoond.",
+    "pages.admin_legal.privacy_placeholder": "Voer hier het privacybeleid in...",
+    "pages.admin_legal.confirm_terms_title": "Algemene voorwaarden opslaan?",
+    "pages.admin_legal.confirm_privacy_title": "Privacybeleid opslaan?",
+    "pages.admin_legal.confirm_updated_at_warning": "Als je dit document opslaat, wordt de 'laatste wijziging'-datum bijgewerkt. Gebruikers kunnen deze datum zien veranderen op de publieke pagina.",
+    "pages.admin_legal.confirm_email_warning": "Belangrijk: na het opslaan dien je handmatig een e-mail naar alle gebruikers te sturen om hen op de hoogte te stellen van de wijzigingen."
 }
