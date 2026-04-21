@@ -9,6 +9,7 @@ import PasswordInput from '@/components/PasswordInput.vue';
 import SaveButton from '@/components/SaveButton.vue';
 import TwoFactorRecoveryCodes from '@/components/TwoFactorRecoveryCodes.vue';
 import TwoFactorSetupModal from '@/components/TwoFactorSetupModal.vue';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useTwoFactorAuth } from '@/composables/useTwoFactorAuth';
 import { edit } from '@/routes/security';
@@ -131,9 +132,10 @@ onUnmounted(() => clearTwoFactorAuthData());
                 {{ $t('pages.security_settings.two_factor_enable_help') }}
             </p>
 
-            <div>
-                <Button v-if="hasSetupData" @click="showSetupModal = true">
-                    <ShieldCheck />{{ $t('pages.security_settings.continue_setup') }}
+            <div class="flex flex-wrap items-center gap-3">
+                <Button v-if="hasSetupData" type="button" @click="showSetupModal = true">
+                    <ShieldCheck class="size-4" />
+                    {{ $t('pages.security_settings.continue_setup') }}
                 </Button>
                 <Form
                     v-else
@@ -153,17 +155,15 @@ onUnmounted(() => clearTwoFactorAuthData());
                 {{ $t('pages.security_settings.two_factor_enabled_help') }}
             </p>
 
-            <div class="relative inline">
-                <Form v-bind="disable.form()" #default="{ processing }">
-                    <Button
-                        variant="destructive"
-                        type="submit"
-                        :disabled="processing"
-                    >
-                        {{ $t('pages.security_settings.disable_2fa') }}
-                    </Button>
-                </Form>
-            </div>
+            <Form v-bind="disable.form()" #default="{ processing }">
+                <Button
+                    variant="destructive"
+                    type="submit"
+                    :disabled="processing"
+                >
+                    {{ $t('pages.security_settings.disable_2fa') }}
+                </Button>
+            </Form>
 
             <TwoFactorRecoveryCodes />
         </div>

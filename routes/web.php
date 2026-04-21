@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminLegalController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UsersController;
+use App\Http\Controllers\Auth\TwoFactorOnboardingController;
 use App\Http\Controllers\CookieConsentController;
 use App\Http\Controllers\GuestLocaleController;
 use App\Http\Controllers\LegalPageController;
@@ -20,6 +21,7 @@ Route::post('locale', GuestLocaleController::class)->name('locale.store');
 Route::post('cookie-consent', CookieConsentController::class)->name('cookie-consent.store');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('two-factor-onboarding', TwoFactorOnboardingController::class)->name('two-factor.onboarding');
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::middleware('role:admin')->group(function () {
         Route::get('admin', AdminDashboardController::class)->name('admin.dashboard');

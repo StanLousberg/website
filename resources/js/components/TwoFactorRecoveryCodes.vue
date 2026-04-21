@@ -52,7 +52,7 @@ onMounted(async () => {
             <div
                 class="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between"
             >
-                <Button @click="toggleRecoveryCodesVisibility" class="w-fit">
+                <Button type="button" @click="toggleRecoveryCodesVisibility">
                     <component
                         :is="isRecoveryCodesVisible ? EyeOff : Eye"
                         class="size-4"
@@ -77,7 +77,8 @@ onMounted(async () => {
                         type="submit"
                         :disabled="processing"
                     >
-                        <RefreshCw /> {{ $t('pages.security_settings.recovery_codes.regenerate') }}
+                        <RefreshCw class="size-4" />
+                        {{ $t('pages.security_settings.recovery_codes.regenerate') }}
                     </Button>
                 </Form>
             </div>

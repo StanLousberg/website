@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form } from '@inertiajs/vue3';
+import { Form, router } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { Check, Copy, ScanLine } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
@@ -26,6 +26,7 @@ import type { TwoFactorConfigContent } from '@/types';
 type Props = {
     requiresConfirmation: boolean;
     twoFactorEnabled: boolean;
+    redirectUrl?: string;
 };
 
 const props = defineProps<Props>();
@@ -79,6 +80,10 @@ const handleModalNextStep = () => {
 
     clearSetupData();
     isOpen.value = false;
+
+    if (props.redirectUrl) {
+        router.visit(props.redirectUrl);
+    }
 };
 
 const resetModalState = () => {
@@ -233,7 +238,15 @@ watch(
                         error-bag="confirmTwoFactorAuthentication"
                         reset-on-error
                         @finish="code = ''"
-                        @success="isOpen = false"
+                        @success="
+                            () => {
+                                isOpen = false;
+
+                                if (props.redirectUrl) {
+                                    router.visit(props.redirectUrl);
+                                }
+                            }
+                        "
                         v-slot="{ errors, processing }"
                     >
                         <input type="hidden" name="code" :value="code" />
