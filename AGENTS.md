@@ -119,6 +119,7 @@ This project has domain-specific skills available. You MUST activate the relevan
 # Laravel Sail
 
 - This project runs inside Laravel Sail's Docker containers. You MUST execute all commands through Sail.
+- When the repository is opened from Windows / PowerShell / UNC paths, always invoke Sail through WSL. Use `wsl.exe -e bash -lc 'cd /home/stan/template && ./vendor/bin/sail ...'` or the repository wrapper `.\sail ...`. Do not call `vendor/bin/sail` directly from PowerShell because that triggers the Windows "open with" popup and can start containers incorrectly.
 - Start services using `vendor/bin/sail up -d` and stop them with `vendor/bin/sail stop`.
 - Open the application in the browser by running `vendor/bin/sail open`.
 - Always prefix PHP, Artisan, Composer, and Node commands with `vendor/bin/sail`. Examples:

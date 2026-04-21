@@ -4,7 +4,9 @@ namespace Tests\Feature\Auth;
 
 use App\Models\AppSetting;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -37,6 +39,24 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_new_users_receive_a_verification_notification(): void
+    {
+        Notification::fake();
+
+        $response = $this->post(route('register.store'), [
+            'name' => 'Fallback User',
+            'email' => 'fallback@example.com',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
+        ]);
+
+        $user = User::where('email', 'fallback@example.com')->firstOrFail();
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('dashboard', absolute: false));
+        Notification::assertSentTo($user, VerifyEmail::class);
     }
 
     public function test_registration_requires_name(): void
