@@ -42,4 +42,14 @@ class UserUpdateRequest extends FormRequest
             'password' => ['nullable', 'confirmed', Password::defaults()],
         ];
     }
+
+    /**
+     * Get custom attribute names for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return $this->profileAttributes();
+    }
 }

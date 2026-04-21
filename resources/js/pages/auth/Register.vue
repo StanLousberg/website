@@ -4,10 +4,11 @@ import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { login } from '@/routes';
+import { login, privacyPolicy, termsOfService } from '@/routes';
 import { store } from '@/routes/register';
 
 defineOptions({
@@ -29,19 +30,49 @@ defineOptions({
     >
         <input type="hidden" name="locale" :value="$page.props.locale.current" />
         <div class="grid gap-6">
+            <div class="grid gap-4 md:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="first_name">{{ $t('forms.first_name') }}</Label>
+                    <Input
+                        id="first_name"
+                        type="text"
+                        required
+                        autofocus
+                        :tabindex="1"
+                        autocomplete="given-name"
+                        name="first_name"
+                        :placeholder="$t('forms.first_name')"
+                    />
+                    <InputError :message="errors.first_name" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="last_name">{{ $t('forms.last_name') }}</Label>
+                    <Input
+                        id="last_name"
+                        type="text"
+                        required
+                        :tabindex="2"
+                        autocomplete="family-name"
+                        name="last_name"
+                        :placeholder="$t('forms.last_name')"
+                    />
+                    <InputError :message="errors.last_name" />
+                </div>
+            </div>
+
             <div class="grid gap-2">
-                <Label for="name">{{ $t('forms.name') }}</Label>
+                <Label for="username">{{ $t('forms.username') }}</Label>
                 <Input
-                    id="name"
+                    id="username"
                     type="text"
                     required
-                    autofocus
-                    :tabindex="1"
-                    autocomplete="name"
-                    name="name"
-                    :placeholder="$t('forms.full_name')"
+                    :tabindex="3"
+                    autocomplete="username"
+                    name="username"
+                    :placeholder="$t('forms.username_placeholder')"
                 />
-                <InputError :message="errors.name" />
+                <InputError :message="errors.username" />
             </div>
 
             <div class="grid gap-2">
@@ -50,7 +81,7 @@ defineOptions({
                     id="email"
                     type="email"
                     required
-                    :tabindex="2"
+                    :tabindex="4"
                     autocomplete="email"
                     name="email"
                     :placeholder="$t('forms.email_placeholder')"
@@ -63,7 +94,7 @@ defineOptions({
                 <PasswordInput
                     id="password"
                     required
-                    :tabindex="3"
+                    :tabindex="5"
                     autocomplete="new-password"
                     name="password"
                     :placeholder="$t('forms.password')"
@@ -76,7 +107,7 @@ defineOptions({
                 <PasswordInput
                     id="password_confirmation"
                     required
-                    :tabindex="4"
+                    :tabindex="6"
                     autocomplete="new-password"
                     name="password_confirmation"
                     :placeholder="$t('forms.confirm_password')"
@@ -84,10 +115,37 @@ defineOptions({
                 <InputError :message="errors.password_confirmation" />
             </div>
 
+            <div class="space-y-2">
+                <Label for="legal_acceptance" class="flex items-start gap-3 leading-6">
+                    <Checkbox
+                        id="legal_acceptance"
+                        name="legal_acceptance"
+                        value="1"
+                        :tabindex="7"
+                        class="mt-1"
+                    />
+
+                    <div class="space-y-1">
+                        <p class="text-sm text-muted-foreground">
+                            {{ $t('pages.auth.register.legal_acceptance_help_prefix') }}
+                            <TextLink :href="termsOfService()" class="underline underline-offset-4">
+                                {{ $t('navigation.terms_of_service') }}
+                            </TextLink>
+                            {{ $t('pages.auth.register.legal_acceptance_help_connector') }}
+                            <TextLink :href="privacyPolicy()" class="underline underline-offset-4">
+                                {{ $t('navigation.privacy_policy') }}
+                            </TextLink>.
+                        </p>
+                    </div>
+                </Label>
+
+                <InputError :message="errors.legal_acceptance" />
+            </div>
+
             <Button
                 type="submit"
                 class="mt-2 w-full"
-                tabindex="5"
+                tabindex="8"
                 :disabled="processing"
                 data-test="register-user-button"
             >
@@ -101,7 +159,7 @@ defineOptions({
             <TextLink
                 :href="login()"
                 class="underline underline-offset-4"
-                :tabindex="6"
+                :tabindex="9"
                 >{{ $t('auth.login') }}</TextLink
             >
         </div>

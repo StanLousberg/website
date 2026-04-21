@@ -24,9 +24,11 @@ class UsersController extends Controller
 
         $users = User::query()
             ->with('roles:name')
-            ->select(['id', 'name', 'email', 'last_seen_at', 'two_factor_confirmed_at'])
+            ->select(['id', 'first_name', 'last_name', 'username', 'email', 'last_seen_at', 'two_factor_confirmed_at'])
             ->when($search, fn ($q) => $q->where(fn ($q) => $q
-                ->whereLike('name', "%{$search}%")
+                ->whereLike('first_name', "%{$search}%")
+                ->orWhereLike('last_name', "%{$search}%")
+                ->orWhereLike('username', "%{$search}%")
                 ->orWhereLike('email', "%{$search}%")
             ))
             ->when($role === 'gebruiker', fn ($q) => $q->whereDoesntHave('roles'))
@@ -78,7 +80,10 @@ class UsersController extends Controller
 
         return [
             'id' => $user->id,
-            'name' => $user->name,
+            'firstName' => $user->first_name,
+            'lastName' => $user->last_name,
+            'username' => $user->username,
+            'displayName' => $user->display_name,
             'email' => $user->email,
             'role' => $role,
             'roleKey' => Str::lower($role),

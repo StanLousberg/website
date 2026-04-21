@@ -16,7 +16,7 @@ type PagePropsWithLocale = {
     };
 };
 
-const languages = import.meta.glob('../../lang/*.json', {
+const languages = import.meta.glob(['../../lang/*.json', '!../../lang/php_*.json'], {
     eager: true,
     import: 'default',
 }) as Record<string, Record<string, string>>;

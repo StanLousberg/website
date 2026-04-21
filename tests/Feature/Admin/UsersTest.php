@@ -65,7 +65,7 @@ class UsersTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->has('users.data', 1)
-                ->where('users.data.0.name', 'Alice Smith')
+                ->where('users.data.0.displayName', 'Alice Smith')
                 ->where('filters.search', 'Alice')
             );
     }
@@ -178,7 +178,7 @@ class UsersTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/users/Show')
                 ->where('user.id', $user->id)
-                ->where('user.name', $user->name)
+                ->where('user.displayName', $user->display_name)
                 ->where('user.email', $user->email)
                 ->has('roles')
             );
@@ -217,13 +217,7 @@ class UsersTest extends TestCase
 
     public function test_guests_cannot_create_users(): void
     {
-        $this->post(route('admin.users.store'), [
-            'name' => 'New User',
-            'email' => 'new@example.com',
-            'password' => $this->validPassword(),
-            'password_confirmation' => $this->validPassword(),
-            'role' => 'gebruiker',
-        ])->assertRedirect(route('login'));
+        $this->post(route('admin.users.store'), $this->newUserPayload())->assertRedirect(route('login'));
     }
 
     public function test_non_admin_cannot_create_users(): void
@@ -231,13 +225,7 @@ class UsersTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post(route('admin.users.store'), [
-                'name' => 'New User',
-                'email' => 'new@example.com',
-                'password' => $this->validPassword(),
-                'password_confirmation' => $this->validPassword(),
-                'role' => 'gebruiker',
-            ])->assertForbidden();
+            ->post(route('admin.users.store'), $this->newUserPayload())->assertForbidden();
     }
 
     public function test_admin_can_create_a_new_user(): void
@@ -245,17 +233,12 @@ class UsersTest extends TestCase
         $admin = $this->makeAdmin();
 
         $response = $this->actingAs($admin)
-            ->post(route('admin.users.store'), [
-                'name' => 'New User',
-                'email' => 'new@example.com',
-                'password' => $this->validPassword(),
-                'password_confirmation' => $this->validPassword(),
-                'role' => 'gebruiker',
-            ]);
+            ->post(route('admin.users.store'), $this->newUserPayload());
 
         $newUser = User::where('email', 'new@example.com')->firstOrFail();
         $response->assertRedirect(route('admin.users.show', $newUser));
         $this->assertSame('New User', $newUser->name);
+        $this->assertSame('new-user', $newUser->username);
         $this->assertCount(0, $newUser->roles);
     }
 
@@ -264,30 +247,26 @@ class UsersTest extends TestCase
         $admin = $this->makeAdmin();
 
         $this->actingAs($admin)
-            ->post(route('admin.users.store'), [
-                'name' => 'Second Admin',
+            ->post(route('admin.users.store'), $this->newUserPayload([
+                'first_name' => 'Second',
+                'last_name' => 'Admin',
+                'username' => 'second-admin',
                 'email' => 'admin2@example.com',
-                'password' => $this->validPassword(),
-                'password_confirmation' => $this->validPassword(),
                 'role' => 'admin',
-            ])->assertRedirect();
+            ]))->assertRedirect();
 
         $newAdmin = User::where('email', 'admin2@example.com')->firstOrFail();
         $this->assertTrue($newAdmin->hasRole('admin'));
     }
 
-    public function test_store_requires_name(): void
+    public function test_store_requires_first_name(): void
     {
         $admin = $this->makeAdmin();
 
         $this->actingAs($admin)
-            ->post(route('admin.users.store'), [
-                'name' => '',
-                'email' => 'new@example.com',
-                'password' => $this->validPassword(),
-                'password_confirmation' => $this->validPassword(),
-                'role' => 'gebruiker',
-            ])->assertSessionHasErrors('name');
+            ->post(route('admin.users.store'), $this->newUserPayload([
+                'first_name' => '',
+            ]))->assertSessionHasErrors('first_name');
     }
 
     public function test_store_requires_unique_email(): void
@@ -296,13 +275,9 @@ class UsersTest extends TestCase
         User::factory()->create(['email' => 'existing@example.com']);
 
         $this->actingAs($admin)
-            ->post(route('admin.users.store'), [
-                'name' => 'New User',
+            ->post(route('admin.users.store'), $this->newUserPayload([
                 'email' => 'existing@example.com',
-                'password' => $this->validPassword(),
-                'password_confirmation' => $this->validPassword(),
-                'role' => 'gebruiker',
-            ])->assertSessionHasErrors('email');
+            ]))->assertSessionHasErrors('email');
     }
 
     public function test_store_requires_password_confirmation(): void
@@ -310,13 +285,9 @@ class UsersTest extends TestCase
         $admin = $this->makeAdmin();
 
         $this->actingAs($admin)
-            ->post(route('admin.users.store'), [
-                'name' => 'New User',
-                'email' => 'new@example.com',
-                'password' => $this->validPassword(),
+            ->post(route('admin.users.store'), $this->newUserPayload([
                 'password_confirmation' => 'different-password',
-                'role' => 'gebruiker',
-            ])->assertSessionHasErrors('password');
+            ]))->assertSessionHasErrors('password');
     }
 
     // -------------------------------------------------------------------------
@@ -327,11 +298,9 @@ class UsersTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->patch(route('admin.users.update', $user), [
-            'name' => 'Updated',
-            'email' => $user->email,
-            'role' => 'gebruiker',
-        ])->assertRedirect(route('login'));
+        $this->patch(route('admin.users.update', $user), $this->existingUserPayload($user, [
+            'first_name' => 'Updated',
+        ]))->assertRedirect(route('login'));
     }
 
     public function test_non_admin_cannot_update_users(): void
@@ -340,11 +309,9 @@ class UsersTest extends TestCase
         $other = User::factory()->create();
 
         $this->actingAs($other)
-            ->patch(route('admin.users.update', $user), [
-                'name' => 'Updated',
-                'email' => $user->email,
-                'role' => 'gebruiker',
-            ])->assertForbidden();
+            ->patch(route('admin.users.update', $user), $this->existingUserPayload($user, [
+                'first_name' => 'Updated',
+            ]))->assertForbidden();
     }
 
     public function test_admin_can_update_user_name_and_email(): void
@@ -353,11 +320,12 @@ class UsersTest extends TestCase
         $user = User::factory()->create(['name' => 'Old Name', 'email' => 'old@example.com']);
 
         $this->actingAs($admin)
-            ->patch(route('admin.users.update', $user), [
-                'name' => 'New Name',
+            ->patch(route('admin.users.update', $user), $this->existingUserPayload($user, [
+                'first_name' => 'New',
+                'last_name' => 'Name',
+                'username' => 'new-name',
                 'email' => 'new@example.com',
-                'role' => 'gebruiker',
-            ])->assertRedirect(route('admin.users.show', $user));
+            ]))->assertRedirect(route('admin.users.show', $user));
 
         $user->refresh();
         $this->assertSame('New Name', $user->name);
@@ -371,11 +339,9 @@ class UsersTest extends TestCase
         $this->assertNotNull($user->email_verified_at);
 
         $this->actingAs($admin)
-            ->patch(route('admin.users.update', $user), [
-                'name' => $user->name,
+            ->patch(route('admin.users.update', $user), $this->existingUserPayload($user, [
                 'email' => 'changed@example.com',
-                'role' => 'gebruiker',
-            ]);
+            ]));
 
         $this->assertNull($user->refresh()->email_verified_at);
     }
@@ -386,13 +352,10 @@ class UsersTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($admin)
-            ->patch(route('admin.users.update', $user), [
-                'name' => $user->name,
-                'email' => $user->email,
+            ->patch(route('admin.users.update', $user), $this->existingUserPayload($user, [
                 'password' => $this->updatedValidPassword(),
                 'password_confirmation' => $this->updatedValidPassword(),
-                'role' => 'gebruiker',
-            ])->assertRedirect(route('admin.users.show', $user));
+            ]))->assertRedirect(route('admin.users.show', $user));
 
         $this->assertTrue(Hash::check($this->updatedValidPassword(), $user->refresh()->password));
     }
@@ -402,13 +365,10 @@ class UsersTest extends TestCase
         $admin = $this->makeAdmin();
 
         $this->actingAs($admin)
-            ->post(route('admin.users.store'), [
-                'name' => 'New User',
-                'email' => 'new@example.com',
+            ->post(route('admin.users.store'), $this->newUserPayload([
                 'password' => 'password123',
                 'password_confirmation' => 'password123',
-                'role' => 'gebruiker',
-            ])->assertSessionHasErrors('password');
+            ]))->assertSessionHasErrors('password');
     }
 
     public function test_admin_can_promote_user_to_admin(): void
@@ -418,11 +378,9 @@ class UsersTest extends TestCase
         $this->assertFalse($user->hasRole('admin'));
 
         $this->actingAs($admin)
-            ->patch(route('admin.users.update', $user), [
-                'name' => $user->name,
-                'email' => $user->email,
+            ->patch(route('admin.users.update', $user), $this->existingUserPayload($user, [
                 'role' => 'admin',
-            ])->assertRedirect(route('admin.users.show', $user));
+            ]))->assertRedirect(route('admin.users.show', $user));
 
         $this->assertTrue($user->refresh()->hasRole('admin'));
     }
@@ -433,11 +391,9 @@ class UsersTest extends TestCase
         $admin2 = $this->makeAdmin();
 
         $this->actingAs($admin1)
-            ->patch(route('admin.users.update', $admin2), [
-                'name' => $admin2->name,
-                'email' => $admin2->email,
+            ->patch(route('admin.users.update', $admin2), $this->existingUserPayload($admin2, [
                 'role' => 'gebruiker',
-            ])->assertRedirect(route('admin.users.show', $admin2));
+            ]))->assertRedirect(route('admin.users.show', $admin2));
 
         $this->assertFalse($admin2->refresh()->hasRole('admin'));
     }
@@ -447,11 +403,9 @@ class UsersTest extends TestCase
         $admin = $this->makeAdmin();
 
         $this->actingAs($admin)
-            ->patch(route('admin.users.update', $admin), [
-                'name' => $admin->name,
-                'email' => $admin->email,
+            ->patch(route('admin.users.update', $admin), $this->existingUserPayload($admin, [
                 'role' => 'gebruiker',
-            ])
+            ]))
             ->assertForbidden();
 
         $this->assertTrue($admin->fresh()->hasRole('admin'));
@@ -465,19 +419,15 @@ class UsersTest extends TestCase
 
         // Keeping the same email should pass
         $this->actingAs($admin)
-            ->patch(route('admin.users.update', $user), [
-                'name' => $user->name,
+            ->patch(route('admin.users.update', $user), $this->existingUserPayload($user, [
                 'email' => 'user@example.com',
-                'role' => 'gebruiker',
-            ])->assertSessionHasNoErrors();
+            ]))->assertSessionHasNoErrors();
 
         // Using another user's email should fail
         $this->actingAs($admin)
-            ->patch(route('admin.users.update', $user), [
-                'name' => $user->name,
+            ->patch(route('admin.users.update', $user), $this->existingUserPayload($user, [
                 'email' => 'taken@example.com',
-                'role' => 'gebruiker',
-            ])->assertSessionHasErrors('email');
+            ]))->assertSessionHasErrors('email');
     }
 
     // -------------------------------------------------------------------------
@@ -591,5 +541,35 @@ class UsersTest extends TestCase
         $this->assertNull($user->two_factor_secret);
         $this->assertNull($user->two_factor_recovery_codes);
         $this->assertNull($user->two_factor_confirmed_at);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function newUserPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'first_name' => 'New',
+            'last_name' => 'User',
+            'username' => 'new-user',
+            'email' => 'new@example.com',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
+            'role' => 'gebruiker',
+        ], $overrides);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function existingUserPayload(User $user, array $overrides = []): array
+    {
+        return array_merge([
+            'first_name' => $user->first_name,
+            'last_name' => $user->last_name ?? '',
+            'username' => $user->username,
+            'email' => $user->email,
+            'role' => 'gebruiker',
+        ], $overrides);
     }
 }

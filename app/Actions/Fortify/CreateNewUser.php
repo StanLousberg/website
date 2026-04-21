@@ -7,6 +7,7 @@ use App\Concerns\ProfileValidationRules;
 use App\Models\AppSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
@@ -17,7 +18,7 @@ class CreateNewUser implements CreatesNewUsers
     /**
      * Validate and create a newly registered user.
      *
-     * @param  array<string, string>  $input
+     * @param  array<string, mixed>  $input
      */
     public function create(array $input): User
     {
@@ -25,14 +26,33 @@ class CreateNewUser implements CreatesNewUsers
             abort(403);
         }
 
-        Validator::make($input, [
-            ...$this->profileRules(),
-            'password' => $this->passwordRules(),
-            'locale' => ['nullable', Rule::in(config('app.available_locales', []))],
-        ])->validate();
+        $input['username'] = Str::lower((string) ($input['username'] ?? ''));
+        $input['name'] = Str::of((string) ($input['first_name'] ?? ''))
+            ->append(' ')
+            ->append((string) ($input['last_name'] ?? ''))
+            ->trim()
+            ->value();
+
+        Validator::make(
+            $input,
+            [
+                ...$this->profileRules(),
+                'password' => $this->passwordRules(),
+                'locale' => ['nullable', Rule::in(config('app.available_locales', []))],
+                'legal_acceptance' => ['required', 'accepted'],
+            ],
+            [],
+            [
+                ...$this->profileAttributes(),
+                'legal_acceptance' => __('pages.auth.register.legal_acceptance_label'),
+            ],
+        )->validate();
 
         return User::create([
             'name' => $input['name'],
+            'first_name' => $input['first_name'],
+            'last_name' => $input['last_name'],
+            'username' => $input['username'],
             'email' => $input['email'],
             'password' => $input['password'],
             'locale' => $input['locale'] ?? null,

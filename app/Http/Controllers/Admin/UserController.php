@@ -27,7 +27,9 @@ class UserController extends Controller
         $validated = $request->validated();
 
         $user = User::create([
-            'name' => $validated['name'],
+            'first_name' => $validated['first_name'],
+            'last_name' => $validated['last_name'],
+            'username' => Str::lower($validated['username']),
             'email' => $validated['email'],
             'password' => $validated['password'],
         ]);
@@ -69,7 +71,9 @@ class UserController extends Controller
         $this->ensureAdminRoleCanBeRemoved($user, $role);
 
         $user->fill([
-            'name' => $validated['name'],
+            'first_name' => $validated['first_name'],
+            'last_name' => $validated['last_name'],
+            'username' => Str::lower($validated['username']),
             'email' => $validated['email'],
         ]);
 
@@ -186,7 +190,10 @@ class UserController extends Controller
 
         return [
             'id' => $user->id,
-            'name' => $user->name,
+            'firstName' => $user->first_name,
+            'lastName' => $user->last_name,
+            'username' => $user->username,
+            'displayName' => $user->display_name,
             'email' => $user->email,
             'role' => $role,
             'roleKey' => Str::lower($role),

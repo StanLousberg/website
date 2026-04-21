@@ -21,7 +21,10 @@ class DatabaseSeeder extends Seeder
         $admin = User::query()->firstOrCreate(
             ['email' => 'admin@example.com'],
             [
-                'name' => 'Admin User',
+                'first_name' => 'Admin',
+                'last_name' => 'User',
+                'username' => 'admin',
+                'locale' => 'en',
                 'password' => Hash::make('Password123!'),
                 'email_verified_at' => now(),
             ],

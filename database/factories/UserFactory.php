@@ -17,6 +17,18 @@ class UserFactory extends Factory
      */
     protected static ?string $password;
 
+    public function configure(): static
+    {
+        return $this
+            ->afterMaking(function (User $user): void {
+                $this->synchronizeNameFields($user);
+            })
+            ->afterCreating(function (User $user): void {
+                $this->synchronizeNameFields($user);
+                $user->saveQuietly();
+            });
+    }
+
     /**
      * Define the model's default state.
      *
@@ -24,8 +36,14 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $firstName = fake()->firstName();
+        $lastName = fake()->lastName();
+
         return [
-            'name' => fake()->name(),
+            'name' => "{$firstName} {$lastName}",
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'username' => Str::slug(fake()->unique()->userName(), separator: '-'),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('Password123!'),
@@ -56,5 +74,20 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
             'two_factor_confirmed_at' => now(),
         ]);
+    }
+
+    private function synchronizeNameFields(User $user): void
+    {
+        $fullName = trim(implode(' ', array_filter([$user->first_name, $user->last_name])));
+
+        if (filled($user->name) && $user->name !== $fullName) {
+            $nameParts = preg_split('/\s+/', trim($user->name), 2, PREG_SPLIT_NO_EMPTY) ?: [];
+            $user->first_name = $nameParts[0] ?? $user->first_name;
+            $user->last_name = $nameParts[1] ?? $user->last_name;
+        }
+
+        if (blank($user->username) && filled($user->email)) {
+            $user->username = Str::slug(Str::before($user->email, '@'), separator: '-');
+        }
     }
 }

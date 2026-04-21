@@ -26,7 +26,10 @@ import { show as adminUserShow } from '@/routes/admin/users';
 
 type UserDetail = {
     id: number;
-    name: string;
+    firstName: string;
+    lastName: string | null;
+    username: string;
+    displayName: string;
     email: string;
     role: string;
     roleKey: string;
@@ -72,7 +75,7 @@ watchEffect(() => {
                 href: adminUsers.url(),
             },
             {
-                title: props.user.name,
+                title: props.user.displayName,
                 href: adminUserShow.url(props.user.id),
             },
         ],
@@ -81,7 +84,7 @@ watchEffect(() => {
 </script>
 
 <template>
-    <Head :title="user.name" />
+    <Head :title="user.displayName" />
 
     <div class="flex flex-1 flex-col gap-4 p-4">
         <div class="flex flex-col gap-3">
@@ -100,7 +103,11 @@ watchEffect(() => {
                     </DetailListItem>
 
                     <DetailListItem :label="$t('pages.admin_user.overview.name')">
-                        {{ user.name }}
+                        {{ user.displayName }}
+                    </DetailListItem>
+
+                    <DetailListItem :label="$t('forms.username')">
+                        @{{ user.username }}
                     </DetailListItem>
 
                     <DetailListItem :label="$t('pages.admin_user.overview.email')">
@@ -140,8 +147,18 @@ watchEffect(() => {
                         v-slot="{ errors, processing, recentlySuccessful }"
                     >
                         <div class="grid gap-4 md:grid-cols-2">
-                            <FormField id="name" :label="$t('forms.name')" :error="errors.name">
-                                <Input id="name" name="name" :default-value="user.name" />
+                            <FormField id="first_name" :label="$t('forms.first_name')" :error="errors.first_name">
+                                <Input id="first_name" name="first_name" :default-value="user.firstName" />
+                            </FormField>
+
+                            <FormField id="last_name" :label="$t('forms.last_name')" :error="errors.last_name">
+                                <Input id="last_name" name="last_name" :default-value="user.lastName ?? ''" />
+                            </FormField>
+                        </div>
+
+                        <div class="grid gap-4 md:grid-cols-2">
+                            <FormField id="username" :label="$t('forms.username')" :error="errors.username">
+                                <Input id="username" name="username" :default-value="user.username" />
                             </FormField>
 
                             <FormField id="email" :label="$t('forms.email_address')" :error="errors.email">

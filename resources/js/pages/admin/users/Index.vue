@@ -43,7 +43,10 @@ defineOptions({
 
 type UserRow = {
     id: number;
-    name: string;
+    firstName: string;
+    lastName: string | null;
+    username: string;
+    displayName: string;
     email: string;
     role: string;
     roleKey: string;
@@ -207,8 +210,18 @@ watch([selectedRole, selectedTwoFactor], () => {
                                 class="space-y-4"
                                 #default="{ errors, processing }"
                             >
-                                <FormField id="add-name" :label="$t('forms.name')" :error="errors.name">
-                                    <Input id="add-name" name="name" autocomplete="off" />
+                                <div class="grid gap-4 md:grid-cols-2">
+                                    <FormField id="add-first-name" :label="$t('forms.first_name')" :error="errors.first_name">
+                                        <Input id="add-first-name" name="first_name" autocomplete="off" />
+                                    </FormField>
+
+                                    <FormField id="add-last-name" :label="$t('forms.last_name')" :error="errors.last_name">
+                                        <Input id="add-last-name" name="last_name" autocomplete="off" />
+                                    </FormField>
+                                </div>
+
+                                <FormField id="add-username" :label="$t('forms.username')" :error="errors.username">
+                                    <Input id="add-username" name="username" autocomplete="off" />
                                 </FormField>
 
                                 <FormField id="add-email" :label="$t('forms.email_address')" :error="errors.email">
@@ -274,7 +287,8 @@ watch([selectedRole, selectedTwoFactor], () => {
                                 #{{ user.id }}
                             </Link>
                             <div class="flex flex-col gap-1">
-                                <span class="font-medium text-foreground">{{ user.name }}</span>
+                                <span class="font-medium text-foreground">{{ user.displayName }}</span>
+                                <span class="text-xs text-muted-foreground">@{{ user.username }}</span>
                                 <span class="text-sm text-muted-foreground">{{ user.email }}</span>
                             </div>
                         </div>
@@ -371,7 +385,8 @@ watch([selectedRole, selectedTwoFactor], () => {
                             </td>
                             <td class="px-4 py-4 align-middle">
                                 <div class="flex flex-col gap-1">
-                                    <span class="font-medium text-foreground">{{ user.name }}</span>
+                                    <span class="font-medium text-foreground">{{ user.displayName }}</span>
+                                    <span class="text-xs text-muted-foreground">@{{ user.username }}</span>
                                     <span class="text-sm text-muted-foreground">{{ user.email }}</span>
                                 </div>
                             </td>

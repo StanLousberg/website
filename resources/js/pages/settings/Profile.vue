@@ -33,6 +33,9 @@ defineOptions({
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 const { getInitials } = useInitials();
+const displayName = computed(
+    () => user.value.display_name || user.value.full_name || user.value.username || user.value.name,
+);
 
 const avatarPreview = ref<string | null>(null);
 
@@ -65,10 +68,10 @@ function onAvatarChange(event: Event) {
                 <Avatar class="size-16">
                     <AvatarImage
                         :src="avatarPreview ?? (user.avatar as string) ?? ''"
-                        :alt="user.name as string"
+                        :alt="displayName"
                     />
                     <AvatarFallback class="text-base">
-                        {{ getInitials(user.name as string) }}
+                        {{ getInitials(displayName) }}
                     </AvatarFallback>
                 </Avatar>
 
@@ -94,18 +97,48 @@ function onAvatarChange(event: Event) {
                 </div>
             </div>
 
+            <div class="grid gap-4 md:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="first_name">{{ $t('forms.first_name') }}</Label>
+                    <Input
+                        id="first_name"
+                        class="mt-1 block w-full"
+                        name="first_name"
+                        :default-value="user.first_name"
+                        required
+                        autocomplete="given-name"
+                        :placeholder="$t('forms.first_name')"
+                    />
+                    <InputError class="mt-2" :message="errors.first_name" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="last_name">{{ $t('forms.last_name') }}</Label>
+                    <Input
+                        id="last_name"
+                        class="mt-1 block w-full"
+                        name="last_name"
+                        :default-value="user.last_name"
+                        required
+                        autocomplete="family-name"
+                        :placeholder="$t('forms.last_name')"
+                    />
+                    <InputError class="mt-2" :message="errors.last_name" />
+                </div>
+            </div>
+
             <div class="grid gap-2">
-                <Label for="name">{{ $t('forms.name') }}</Label>
+                <Label for="username">{{ $t('forms.username') }}</Label>
                 <Input
-                    id="name"
+                    id="username"
                     class="mt-1 block w-full"
-                    name="name"
-                    :default-value="user.name"
+                    name="username"
+                    :default-value="user.username"
                     required
-                    autocomplete="name"
-                    :placeholder="$t('forms.full_name')"
+                    autocomplete="username"
+                    :placeholder="$t('forms.username_placeholder')"
                 />
-                <InputError class="mt-2" :message="errors.name" />
+                <InputError class="mt-2" :message="errors.username" />
             </div>
 
             <div class="grid gap-2">

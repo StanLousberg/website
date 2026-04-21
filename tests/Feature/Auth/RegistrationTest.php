@@ -30,12 +30,7 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register()
     {
-        $response = $this->post(route('register.store'), [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => $this->validPassword(),
-            'password_confirmation' => $this->validPassword(),
-        ]);
+        $response = $this->post(route('register.store'), $this->registrationPayload());
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
@@ -45,12 +40,12 @@ class RegistrationTest extends TestCase
     {
         Notification::fake();
 
-        $response = $this->post(route('register.store'), [
-            'name' => 'Fallback User',
+        $response = $this->post(route('register.store'), $this->registrationPayload([
+            'first_name' => 'Fallback',
+            'last_name' => 'User',
             'email' => 'fallback@example.com',
-            'password' => $this->validPassword(),
-            'password_confirmation' => $this->validPassword(),
-        ]);
+            'username' => 'fallback-user',
+        ]));
 
         $user = User::where('email', 'fallback@example.com')->firstOrFail();
 
@@ -59,26 +54,20 @@ class RegistrationTest extends TestCase
         Notification::assertSentTo($user, VerifyEmail::class);
     }
 
-    public function test_registration_requires_name(): void
+    public function test_registration_requires_first_name(): void
     {
-        $this->post(route('register.store'), [
-            'name' => '',
-            'email' => 'test@example.com',
-            'password' => $this->validPassword(),
-            'password_confirmation' => $this->validPassword(),
-        ])->assertSessionHasErrors('name');
+        $this->post(route('register.store'), $this->registrationPayload([
+            'first_name' => '',
+        ]))->assertSessionHasErrors('first_name');
 
         $this->assertGuest();
     }
 
     public function test_registration_requires_valid_email(): void
     {
-        $this->post(route('register.store'), [
-            'name' => 'Test User',
+        $this->post(route('register.store'), $this->registrationPayload([
             'email' => 'not-an-email',
-            'password' => $this->validPassword(),
-            'password_confirmation' => $this->validPassword(),
-        ])->assertSessionHasErrors('email');
+        ]))->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
@@ -87,24 +76,18 @@ class RegistrationTest extends TestCase
     {
         User::factory()->create(['email' => 'existing@example.com']);
 
-        $this->post(route('register.store'), [
-            'name' => 'Test User',
+        $this->post(route('register.store'), $this->registrationPayload([
             'email' => 'existing@example.com',
-            'password' => $this->validPassword(),
-            'password_confirmation' => $this->validPassword(),
-        ])->assertSessionHasErrors('email');
+        ]))->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
 
     public function test_registration_requires_password_confirmation(): void
     {
-        $this->post(route('register.store'), [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => $this->validPassword(),
+        $this->post(route('register.store'), $this->registrationPayload([
             'password_confirmation' => 'different-password',
-        ])->assertSessionHasErrors('password');
+        ]))->assertSessionHasErrors('password');
 
         $this->assertGuest();
     }
@@ -120,25 +103,34 @@ class RegistrationTest extends TestCase
     {
         AppSetting::set('registration_enabled', '0');
 
-        $this->post(route('register.store'), [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => $this->validPassword(),
-            'password_confirmation' => $this->validPassword(),
-        ])->assertForbidden();
+        $this->post(route('register.store'), $this->registrationPayload())->assertForbidden();
 
         $this->assertGuest();
     }
 
     public function test_registration_requires_a_strong_password(): void
     {
-        $this->post(route('register.store'), [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->post(route('register.store'), $this->registrationPayload([
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertSessionHasErrors('password');
+        ]))->assertSessionHasErrors('password');
 
         $this->assertGuest();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function registrationPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'first_name' => 'Test',
+            'last_name' => 'User',
+            'username' => 'test-user',
+            'email' => 'test@example.com',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
+            'legal_acceptance' => '1',
+        ], $overrides);
     }
 }

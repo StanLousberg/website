@@ -11,15 +11,45 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'locale', 'avatar'])]
+#[Fillable(['name', 'first_name', 'last_name', 'username', 'email', 'password', 'locale', 'avatar'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * The accessors to append to the model's array form.
+     *
+     * @var array<int, string>
+     */
+    protected $appends = ['full_name', 'display_name'];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $user): void {
+            if (blank($user->first_name) && filled($user->name)) {
+                $nameParts = preg_split('/\s+/', trim((string) $user->name), 2, PREG_SPLIT_NO_EMPTY) ?: [];
+
+                $user->first_name = $nameParts[0] ?? null;
+                $user->last_name = $nameParts[1] ?? null;
+            }
+
+            $user->first_name = trim((string) $user->first_name);
+            $user->last_name = filled($user->last_name) ? trim((string) $user->last_name) : null;
+
+            if (blank($user->username) && filled($user->email)) {
+                $user->username = Str::slug(Str::before((string) $user->email, '@'));
+            }
+
+            $user->username = Str::lower(trim((string) $user->username));
+            $user->name = $user->full_name;
+        });
+    }
 
     public function sendEmailVerificationNotification(): void
     {
@@ -31,6 +61,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function preferredLocale(): string
     {
         return $this->locale ?? config('app.locale');
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        return trim(implode(' ', array_filter([$this->first_name, $this->last_name])));
+    }
+
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->full_name !== '' ? $this->full_name : $this->username;
     }
 
     /**

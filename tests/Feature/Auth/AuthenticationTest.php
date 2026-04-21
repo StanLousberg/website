@@ -19,6 +19,57 @@ class AuthenticationTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_registration_screen_can_be_rendered()
+    {
+        $response = $this->get(route('register'));
+
+        $response->assertOk();
+    }
+
+    public function test_users_can_register()
+    {
+        $response = $this->post(route('register.store'), [
+            'first_name' => 'Jane',
+            'last_name' => 'Doe',
+            'username' => 'jane-doe',
+            'email' => 'jane@example.com',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
+            'locale' => 'nl',
+            'legal_acceptance' => '1',
+        ]);
+
+        $response->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticated();
+
+        $user = User::where('email', 'jane@example.com')->first();
+
+        $this->assertNotNull($user);
+        $this->assertSame('Jane Doe', $user->name);
+        $this->assertSame('Jane', $user->first_name);
+        $this->assertSame('Doe', $user->last_name);
+        $this->assertSame('jane-doe', $user->username);
+        $this->assertSame('nl', $user->locale);
+    }
+
+    public function test_users_must_accept_the_legal_documents_to_register()
+    {
+        $response = $this->from(route('register'))->post(route('register.store'), [
+            'first_name' => 'Jane',
+            'last_name' => 'Doe',
+            'username' => 'jane-doe',
+            'email' => 'jane@example.com',
+            'password' => $this->validPassword(),
+            'password_confirmation' => $this->validPassword(),
+            'locale' => 'nl',
+            'legal_acceptance' => '0',
+        ]);
+
+        $response->assertRedirect(route('register'));
+        $response->assertSessionHasErrors('legal_acceptance');
+        $this->assertGuest();
+    }
+
     public function test_users_can_authenticate_using_the_login_screen()
     {
         $user = User::factory()->create();
