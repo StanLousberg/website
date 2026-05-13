@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\EmailTemplateUpdateRequest;
 use App\Mail\EmailTemplateTestMail;
+use App\Models\AppSetting;
 use App\Models\EmailLayout;
 use App\Models\EmailTemplate;
 use App\Support\Locales\LocaleRegistry;
@@ -138,12 +139,51 @@ class AdminEmailsController extends Controller
         $html = $request->string('html')->value();
         $locale = $request->string('locale')->value() ?: app()->getLocale();
         $recipient = $request->user()->email;
+        $variables = $this->testVariables($request);
 
         $layout = EmailLayout::forLocale($locale);
-        $fullHtml = $layout ? $layout->wrap($html) : $html;
+        $fullHtml = $this->replaceVariables($layout ? $layout->wrap($html) : $html, $variables);
+        $subject = $this->replaceVariables($subject, $variables);
 
         Mail::to($recipient)->send(new EmailTemplateTestMail($subject, $fullHtml));
 
         return response()->json(['message' => 'ok']);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function testVariables(Request $request): array
+    {
+        $user = $request->user();
+
+        return [
+            'app_name' => config('app.name'),
+            'name' => $user->display_name,
+            'recipient_name' => $user->display_name,
+            'user_name' => 'Voorbeeld Gebruiker',
+            'user_email' => 'gebruiker@example.com',
+            'actor_name' => $user->display_name,
+            'support_email' => AppSetting::contactEmail(),
+            'login_url' => route('login'),
+            'url' => url('/voorbeeld-link'),
+            'reason' => 'Voorbeeldreden',
+            'suspended_until' => now()->addWeek()->format('Y-m-d H:i'),
+            'event_summary' => 'Voorbeeldgebeurtenis',
+            'event_groups' => "Gebruikers: Voorbeeldgebeurtenis\nBeveiliging: Voorbeeldcontrole",
+            'occurred_at' => now()->format('Y-m-d H:i'),
+        ];
+    }
+
+    /**
+     * @param  array<string, string>  $variables
+     */
+    private function replaceVariables(string $content, array $variables): string
+    {
+        return str_replace(
+            collect($variables)->keys()->map(static fn (string $key): string => '{'.$key.'}')->all(),
+            collect($variables)->values()->map(static fn (string $value): string => e($value))->all(),
+            $content,
+        );
     }
 }

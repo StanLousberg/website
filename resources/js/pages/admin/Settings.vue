@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import { Link2, Settings2, Share2 } from 'lucide-vue-next';
+import { Link2, Mail, Settings2, Share2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import SaveButton from '@/components/SaveButton.vue';
 import SocialIcon from '@/components/SocialIcon.vue';
@@ -20,6 +20,7 @@ const props = defineProps<{
     availableLocales: LocaleOption[];
     currentDefaultLocale: string | null;
     registrationEnabled: boolean;
+    contactEmail: string;
     footerSocialLinks: FooterSocialLink[];
 }>();
 
@@ -40,6 +41,7 @@ const registration = ref(props.registrationEnabled);
 const generalForm = useForm({
     default_locale: props.currentDefaultLocale as string | null,
     registration_enabled: props.registrationEnabled,
+    contact_email: props.contactEmail,
 });
 
 const socialForm = useForm({
@@ -151,6 +153,36 @@ function submitSocialLinks() {
                                 :class="registration ? 'translate-x-5' : 'translate-x-0'"
                             />
                         </button>
+                    </div>
+
+                    <div class="grid gap-3 p-4 @[640px]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] @[640px]:items-start">
+                        <div class="space-y-1">
+                            <p class="text-sm font-medium text-foreground">
+                                {{ $t('pages.admin_settings.contact_email_title') }}
+                            </p>
+                            <p class="text-sm text-muted-foreground">
+                                {{ $t('pages.admin_settings.contact_email_description') }}
+                            </p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="contact_email" class="sr-only">
+                                {{ $t('pages.admin_settings.contact_email_title') }}
+                            </label>
+                            <div class="relative">
+                                <Mail class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                <input
+                                    id="contact_email"
+                                    v-model="generalForm.contact_email"
+                                    type="email"
+                                    class="flex h-10 w-full rounded-md border border-input bg-background pr-3 pl-9 text-sm text-foreground ring-offset-background transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                    :placeholder="$t('forms.email_placeholder')"
+                                />
+                            </div>
+                            <p v-if="generalForm.errors.contact_email" class="text-sm text-destructive">
+                                {{ generalForm.errors.contact_email }}
+                            </p>
+                        </div>
                     </div>
                 </div>
 

@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\AdminNotificationEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserStoreRequest;
 use App\Http\Requests\Admin\UserUpdateRequest;
+use App\Models\AppSetting;
 use App\Models\User;
+use App\Services\EmailNotificationEventService;
+use App\Services\TemplatedEmailService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +23,11 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    public function __construct(
+        private readonly EmailNotificationEventService $events,
+        private readonly TemplatedEmailService $mail,
+    ) {}
+
     /**
      * Store a newly created resource.
      */
@@ -45,6 +54,8 @@ class UserController extends Controller
                 $user->syncRoles([$roleName]);
             }
         }
+
+        $user->sendEmailVerificationNotification();
 
         return to_route('admin.users.show', $user);
     }
@@ -93,6 +104,10 @@ class UserController extends Controller
             DB::table('sessions')->where('user_id', $user->id)->delete();
         }
 
+        $emailChanged = $user->wasChanged('email');
+        $oldAdmin = $user->hasRole('admin');
+        $oldRole = Str::lower($user->roles()->first()?->name ?? 'gebruiker');
+
         if ($role === 'gebruiker') {
             $user->syncRoles([]);
         } else {
@@ -105,19 +120,47 @@ class UserController extends Controller
             }
         }
 
+        $user->refresh();
+        $newAdmin = $user->hasRole('admin');
+
+        if ($passwordChanged) {
+            $this->mail->send($user, 'auth.password_changed_by_admin', $this->userVariables($user, $request->user()));
+            $this->events->logAdminEvent(AdminNotificationEvent::UserPasswordChanged, $user, $request->user());
+        }
+
+        if ($emailChanged) {
+            $this->mail->send($user, 'auth.email_changed_by_admin', $this->userVariables($user, $request->user()));
+            $this->events->logAdminEvent(AdminNotificationEvent::UserEmailChanged, $user, $request->user());
+        }
+
+        if ($oldRole !== $role) {
+            $this->mail->send($user, 'auth.role_changed', $this->userVariables($user, $request->user()));
+        }
+
+        if (! $oldAdmin && $newAdmin) {
+            $this->events->logAdminEvent(AdminNotificationEvent::AdminRoleAssigned, $user, $request->user());
+        }
+
+        if ($oldAdmin && ! $newAdmin) {
+            $this->events->logAdminEvent(AdminNotificationEvent::AdminRoleRemoved, $user, $request->user());
+        }
+
         return to_route('admin.users.show', $user);
     }
 
     /**
      * Disable two-factor authentication for the specified user.
      */
-    public function destroyTwoFactor(User $user): RedirectResponse
+    public function destroyTwoFactor(Request $request, User $user): RedirectResponse
     {
         $user->forceFill([
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ])->save();
+
+        $this->mail->send($user, 'auth.two_factor_reset', $this->userVariables($user, $request->user()));
+        $this->events->logAdminEvent(AdminNotificationEvent::UserTwoFactorReset, $user, $request->user());
 
         return to_route('admin.users.show', $user);
     }
@@ -143,13 +186,23 @@ class UserController extends Controller
 
         DB::table('sessions')->where('user_id', $user->id)->delete();
 
+        $this->mail->send($user, 'auth.account_suspended', [
+            ...$this->userVariables($user, $request->user()),
+            'reason' => $user->suspended_reason,
+            'suspended_until' => $user->suspended_until?->toDateTimeString(),
+        ]);
+        $this->events->logAdminEvent(AdminNotificationEvent::UserSuspended, $user, $request->user(), [
+            'reason' => $user->suspended_reason,
+            'suspended_until' => $user->suspended_until?->toDateTimeString(),
+        ]);
+
         return to_route('admin.users.show', $user)->with('success', trans('pages.admin_user.status.suspended'));
     }
 
     /**
      * Unsuspend the specified user.
      */
-    public function unsuspend(User $user): RedirectResponse
+    public function unsuspend(Request $request, User $user): RedirectResponse
     {
         $user->forceFill([
             'suspended_at' => null,
@@ -157,6 +210,9 @@ class UserController extends Controller
             'suspended_reason' => null,
             'suspended_by_id' => null,
         ])->save();
+
+        $this->mail->send($user, 'auth.account_unsuspended', $this->userVariables($user, $request->user()));
+        $this->events->logAdminEvent(AdminNotificationEvent::UserUnsuspended, $user, $request->user());
 
         return to_route('admin.users.show', $user)->with('success', trans('pages.admin_user.status.unsuspended'));
     }
@@ -171,6 +227,10 @@ class UserController extends Controller
         }
 
         $isCurrentUser = $request->user()?->is($user) ?? false;
+
+        $variables = $this->userVariables($user, $request->user());
+        $this->mail->send($user, 'auth.account_deleted', $variables);
+        $this->events->logAdminEvent(AdminNotificationEvent::UserDeleted, $user, $request->user(), $variables);
 
         $user->delete();
 
@@ -196,6 +256,23 @@ class UserController extends Controller
             ->exists();
 
         abort_unless($otherAdminExists, 403);
+    }
+
+    /**
+     * @return array<string, string|null>
+     */
+    private function userVariables(User $user, ?User $actor = null): array
+    {
+        return [
+            'app_name' => config('app.name'),
+            'user_name' => $user->display_name,
+            'user_email' => $user->email,
+            'login_url' => route('login'),
+            'support_email' => AppSetting::contactEmail(),
+            'actor_name' => $actor?->display_name ?? 'Systeem',
+            'reason' => $user->suspended_reason,
+            'suspended_until' => $user->suspended_until?->toDateTimeString(),
+        ];
     }
 
     private function ensureUserCanBeSuspended(Request $request, User $user): void

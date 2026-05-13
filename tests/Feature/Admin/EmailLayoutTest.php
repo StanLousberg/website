@@ -6,6 +6,7 @@ use App\Mail\EmailTemplateTestMail;
 use App\Models\EmailLayout;
 use App\Models\EmailTemplate;
 use App\Models\User;
+use Database\Seeders\EmailLayoutSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -154,6 +155,14 @@ class EmailLayoutTest extends TestCase
             return $mail->hasTo($admin->email)
                 && $mail->htmlContent === '<p>Body</p>';
         });
+    }
+
+    public function test_default_email_layout_does_not_add_a_greeting(): void
+    {
+        $this->seed(EmailLayoutSeeder::class);
+
+        $this->assertStringNotContainsString('Hallo {name}', (string) EmailLayout::where('locale', 'nl')->value('header_html'));
+        $this->assertStringNotContainsString('Hello {name}', (string) EmailLayout::where('locale', 'en')->value('header_html'));
     }
 
     public function test_non_admin_cannot_save_email_layout(): void

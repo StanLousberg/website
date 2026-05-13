@@ -41,6 +41,11 @@ class AppSetting extends Model
         );
     }
 
+    public static function contactEmail(): string
+    {
+        return (string) static::get('contact_email', config('mail.from.address'));
+    }
+
     /**
      * @return array<int, array{key: string, label: string, enabled: bool, url: string, defaultUrl: string}>
      */

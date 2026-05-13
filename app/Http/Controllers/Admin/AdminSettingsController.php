@@ -21,6 +21,7 @@ class AdminSettingsController extends Controller
             'availableLocales' => $this->locales->options(),
             'currentDefaultLocale' => AppSetting::get('default_locale'),
             'registrationEnabled' => AppSetting::get('registration_enabled', '1') === '1',
+            'contactEmail' => AppSetting::contactEmail(),
             'footerSocialLinks' => AppSetting::footerSocialLinks(),
         ]);
     }
@@ -35,6 +36,10 @@ class AdminSettingsController extends Controller
 
         if (array_key_exists('registration_enabled', $validated)) {
             AppSetting::set('registration_enabled', $validated['registration_enabled'] ? '1' : '0');
+        }
+
+        if (array_key_exists('contact_email', $validated)) {
+            AppSetting::set('contact_email', $validated['contact_email']);
         }
 
         if (array_key_exists('social_links', $validated)) {

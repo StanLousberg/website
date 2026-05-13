@@ -28,9 +28,13 @@ class UserUpdateRequest extends FormRequest
     public function rules(): array
     {
         $userId = $this->route('user')?->id;
+        $role = mb_strtolower((string) $this->input('role'));
 
         return [
-            ...$this->profileRules($userId),
+            'first_name' => $this->nameRules(),
+            'last_name' => $role === 'admin' ? ['nullable', 'string', 'max:255'] : $this->nameRules(),
+            'username' => $this->usernameRules($userId),
+            'email' => $this->emailRules($userId),
             'role' => [
                 'required',
                 'string',

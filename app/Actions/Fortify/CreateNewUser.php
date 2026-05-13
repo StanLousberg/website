@@ -2,10 +2,12 @@
 
 namespace App\Actions\Fortify;
 
+use App\AdminNotificationEvent;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\AppSetting;
 use App\Models\User;
+use App\Services\EmailNotificationEventService;
 use App\Support\Locales\LocaleRegistry;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -49,7 +51,7 @@ class CreateNewUser implements CreatesNewUsers
             ],
         )->validate();
 
-        return User::create([
+        $user = User::create([
             'name' => $input['name'],
             'first_name' => $input['first_name'],
             'last_name' => $input['last_name'],
@@ -58,5 +60,9 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $input['password'],
             'locale' => $input['locale'] ?? null,
         ]);
+
+        app(EmailNotificationEventService::class)->logAdminEvent(AdminNotificationEvent::UserRegistered, $user);
+
+        return $user;
     }
 }

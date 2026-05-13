@@ -143,10 +143,6 @@ watchEffect(() => {
                             #{{ template.id }}
                         </DetailListItem>
 
-                        <DetailListItem :label="$t('pages.admin_emails.detail.name_label')">
-                            <span class="truncate" :title="template.name">{{ template.name }}</span>
-                        </DetailListItem>
-
                         <DetailListItem :label="$t('pages.admin_emails.detail.category_label')">
                             {{ $t(categoryLabelMap[template.category]) }}
                         </DetailListItem>

@@ -167,6 +167,27 @@ class EmailTemplateUpdateTest extends TestCase
         });
     }
 
+    public function test_template_test_email_replaces_dummy_variables(): void
+    {
+        Mail::fake();
+
+        $admin = $this->makeAdmin();
+        $template = $this->makeTemplate();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.emails.send-test', $template), [
+                'subject' => 'Voor {user_name}',
+                'html' => '<p>Hallo {user_name}, neem contact op via {support_email}.</p>',
+            ])
+            ->assertOk();
+
+        Mail::assertSent(EmailTemplateTestMail::class, function (EmailTemplateTestMail $mail): bool {
+            return $mail->emailSubject === 'Voor Voorbeeld Gebruiker'
+                && str_contains($mail->htmlContent, 'Hallo Voorbeeld Gebruiker')
+                && ! str_contains($mail->htmlContent, '{user_name}');
+        });
+    }
+
     public function test_non_admin_cannot_send_test_email(): void
     {
         $user = User::factory()->create();

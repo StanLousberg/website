@@ -2,8 +2,6 @@
 
 A Laravel application with Inertia.js + Vue 3, served via Laravel Sail (Docker).
 
-When you run this project from Windows / PowerShell, always execute Sail through WSL. This repository includes a local `sail.cmd` wrapper so you do not get the "choose an app to open Sail" popup.
-
 ## Requirements
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine on Linux)
@@ -37,7 +35,7 @@ DB_USERNAME=sail
 DB_PASSWORD=password
 ```
 
-### 3. Install Composer dependencies
+### 2.5. Install Composer dependencies
 
 Use Docker to install dependencies without needing a local PHP installation:
 
@@ -50,37 +48,35 @@ docker run --rm \
     composer install --ignore-platform-reqs
 ```
 
-### 4. Start Sail
-
-From Windows PowerShell:
-
-```bash
-.\sail up -d --build
-```
-
-From WSL / Linux:
+### 3. Start Sail
 
 ```bash
 ./vendor/bin/sail up -d --build
 ```
 
+### 4. Install Composer dependencies
+
+```bash
+./vendor/bin/sail composer install
+```
+
 ### 5. Generate the application key
 
 ```bash
-.\sail artisan key:generate
+./vendor/bin/sail artisan key:generate
 ```
 
 ### 6. Run migrations and seed the database
 
 ```bash
-.\sail artisan migrate --seed
+./vendor/bin/sail artisan migrate --seed
 ```
 
 ### 7. Build frontend assets
 
 ```bash
-.\sail npm install
-.\sail npm run build
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run build
 ```
 
 ## Accessing the application
@@ -115,17 +111,17 @@ MAIL_PORT=1025
 Run the Vite dev server for hot module replacement:
 
 ```bash
-.\sail npm run dev
+./vendor/bin/sail npm run dev
 ```
 
 Or start all services (PHP server, queue worker, Vite) in one command:
 
 ```bash
-.\sail composer run dev
+./vendor/bin/sail composer run dev
 ```
 
 ## Running tests
 
 ```bash
-.\sail artisan test --compact
+./vendor/bin/sail artisan test --compact
 ```

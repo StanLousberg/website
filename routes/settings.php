@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminNotificationPreferencesController;
 use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\AppearanceController;
 use App\Http\Controllers\Settings\ProfileController;
@@ -26,4 +27,9 @@ Route::middleware(['auth', 'not_suspended', 'verified'])->group(function () {
 
     Route::get('settings/appearance', [AppearanceController::class, 'edit'])->name('appearance.edit');
     Route::patch('settings/appearance', [AppearanceController::class, 'update'])->name('appearance.update');
+
+    Route::middleware('role:admin')->group(function (): void {
+        Route::get('settings/notifications', [AdminNotificationPreferencesController::class, 'edit'])->name('notifications.edit');
+        Route::patch('settings/notifications', [AdminNotificationPreferencesController::class, 'update'])->name('notifications.update');
+    });
 });

@@ -43,7 +43,7 @@ class EmailTemplate extends Model
     {
         $now = now();
 
-        return [
+        $templates = [
             [
                 'key' => 'auth.password_reset',
                 'name' => 'Wachtwoord reset link',
@@ -66,7 +66,20 @@ class EmailTemplate extends Model
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
+            ['key' => 'auth.two_factor_reset', 'name' => '2FA reset door admin', 'subject' => 'Je tweefactorauthenticatie is gereset', 'category' => 'account', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'admin.users.two-factor.destroy', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['key' => 'auth.account_suspended', 'name' => 'Account geblokkeerd', 'subject' => 'Je account is geblokkeerd', 'category' => 'account', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'admin.users.suspend', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['key' => 'auth.account_unsuspended', 'name' => 'Account gedeblokkeerd', 'subject' => 'Je account is weer actief', 'category' => 'account', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'admin.users.unsuspend', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['key' => 'auth.password_changed_by_admin', 'name' => 'Wachtwoord gewijzigd door admin', 'subject' => 'Je wachtwoord is gewijzigd', 'category' => 'account', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'admin.users.update', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['key' => 'auth.account_deleted', 'name' => 'Account verwijderd', 'subject' => 'Je account is verwijderd', 'category' => 'account', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'admin.users.destroy', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['key' => 'auth.email_changed_by_admin', 'name' => 'E-mailadres gewijzigd door admin', 'subject' => 'Je e-mailadres is gewijzigd', 'category' => 'account', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'admin.users.update', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['key' => 'auth.role_changed', 'name' => 'Rol gewijzigd', 'subject' => 'Je accountrol is gewijzigd', 'category' => 'account', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'admin.users.update', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['key' => 'admin.notification_instant', 'name' => 'Admin notificatie direct', 'subject' => '[{app_name}] {event_summary}', 'category' => 'system', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'admin.notification.event', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['key' => 'admin.notification_digest_daily', 'name' => 'Admin notificatie digest dagelijks', 'subject' => '[{app_name}] Dagelijkse admin digest', 'category' => 'system', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'notifications:send-admin-digests daily', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['key' => 'admin.notification_digest_weekly', 'name' => 'Admin notificatie digest wekelijks', 'subject' => '[{app_name}] Wekelijkse admin digest', 'category' => 'system', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'notifications:send-admin-digests weekly', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['key' => 'admin.notification_digest_monthly', 'name' => 'Admin notificatie digest maandelijks', 'subject' => '[{app_name}] Maandelijkse admin digest', 'category' => 'system', 'notification_class' => 'App\\Mail\\TemplatedMail', 'trigger_route' => 'notifications:send-admin-digests monthly', 'enabled' => true, 'created_at' => $now, 'updated_at' => $now],
         ];
+
+        return $templates;
     }
 
     public static function ensureDefaults(): void

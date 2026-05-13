@@ -98,16 +98,13 @@ class EmailLayoutSeeder extends Seeder
 
         $outerClose = '</table></td></tr></table></body></html>';
 
-        $greetingNl = '<p style="margin:0;padding:0 0 20px 0;font-size:15px;line-height:1.7;color:#3f3f46;">Hallo {name},</p>';
-        $greetingEn = '<p style="margin:0;padding:0 0 20px 0;font-size:15px;line-height:1.7;color:#3f3f46;">Hello {name},</p>';
-
         return [
             'nl' => [
-                'header' => $outerOpen.$logoRow.$dividerRow.$contentOpen.$greetingNl,
+                'header' => $outerOpen.$logoRow.$dividerRow.$contentOpen,
                 'footer' => $signOffNl.$contentClose.$outerFooterNl.$outerClose,
             ],
             'en' => [
-                'header' => $outerOpen.$logoRow.$dividerRow.$contentOpen.$greetingEn,
+                'header' => $outerOpen.$logoRow.$dividerRow.$contentOpen,
                 'footer' => $signOffEn.$contentClose.$outerFooterEn.$outerClose,
             ],
         ];

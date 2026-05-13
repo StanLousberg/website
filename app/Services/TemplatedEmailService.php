@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Services;
+
+use App\Mail\TemplatedMail;
+use App\Models\EmailTemplate;
+use App\Models\User;
+use Illuminate\Support\Facades\Mail;
+
+class TemplatedEmailService
+{
+    /**
+     * @param  array<string, string|null>  $variables
+     */
+    public function send(User $recipient, string $templateKey, array $variables = []): bool
+    {
+        $template = EmailTemplate::query()
+            ->where('key', $templateKey)
+            ->where('enabled', true)
+            ->with('translations')
+            ->first();
+
+        if ($template === null) {
+            return false;
+        }
+
+        Mail::to($recipient->email)->send(new TemplatedMail(
+            $template,
+            $recipient->preferredLocale(),
+            $this->normalizeVariables($variables),
+        ));
+
+        return true;
+    }
+
+    /**
+     * @param  array<string, string|null>  $variables
+     * @return array<string, string>
+     */
+    private function normalizeVariables(array $variables): array
+    {
+        return collect($variables)
+            ->map(static fn (?string $value): string => (string) $value)
+            ->all();
+    }
+}

@@ -197,6 +197,7 @@ watchEffect(() => {
 
                         <div class="grid gap-4 md:grid-cols-2">
                             <FormField id="role" :label="$t('pages.admin_user.form.role')" :error="errors.role">
+                                <input v-if="!user.canManageRole" type="hidden" name="role" :value="user.roleKey" />
                                 <select
                                     id="role"
                                     name="role"

@@ -58,6 +58,7 @@ class AdminSettingsTest extends TestCase
         AppSetting::set('registration_enabled', '1');
         AppSetting::set('footer_social_github_enabled', '1');
         AppSetting::set('footer_social_github_url', 'https://github.com/example');
+        AppSetting::set('contact_email', 'support@example.com');
 
         $this->actingAs($this->makeAdmin())
             ->get(route('admin.settings'))
@@ -66,6 +67,7 @@ class AdminSettingsTest extends TestCase
                 ->component('admin/Settings')
                 ->where('currentDefaultLocale', 'nl')
                 ->where('registrationEnabled', true)
+                ->where('contactEmail', 'support@example.com')
                 ->has('availableLocales')
                 ->has('footerSocialLinks', 5)
                 ->where('footerSocialLinks.0.key', 'github')
@@ -113,6 +115,17 @@ class AdminSettingsTest extends TestCase
             ->assertRedirect(route('admin.settings'));
 
         $this->assertSame('0', AppSetting::get('registration_enabled'));
+    }
+
+    public function test_admin_can_update_contact_email(): void
+    {
+        $this->actingAs($this->makeAdmin())
+            ->patch(route('admin.settings.update'), [
+                'contact_email' => 'help@example.com',
+            ])
+            ->assertRedirect(route('admin.settings'));
+
+        $this->assertSame('help@example.com', AppSetting::contactEmail());
     }
 
     public function test_admin_can_update_footer_social_links(): void

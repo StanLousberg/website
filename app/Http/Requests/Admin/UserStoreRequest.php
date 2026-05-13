@@ -27,8 +27,13 @@ class UserStoreRequest extends FormRequest
      */
     public function rules(): array
     {
+        $role = mb_strtolower((string) $this->input('role'));
+
         return [
-            ...$this->profileRules(),
+            'first_name' => $this->nameRules(),
+            'last_name' => $role === 'admin' ? ['nullable', 'string', 'max:255'] : $this->nameRules(),
+            'username' => $this->usernameRules(),
+            'email' => $this->emailRules(),
             'role' => [
                 'required',
                 'string',

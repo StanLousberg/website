@@ -27,6 +27,7 @@ class AdminSettingsUpdateRequest extends FormRequest
         return [
             'default_locale' => ['sometimes', 'nullable', Rule::in(app(LocaleRegistry::class)->codes())],
             'registration_enabled' => ['sometimes', 'boolean'],
+            'contact_email' => ['sometimes', 'required', 'string', 'email', 'max:255'],
             'social_links' => ['sometimes', 'array', 'size:'.count($platformKeys)],
             'social_links.*.key' => ['required_with:social_links', 'string', 'distinct', Rule::in($platformKeys)],
             'social_links.*.enabled' => ['required_with:social_links', 'boolean'],

@@ -4,9 +4,11 @@ namespace Tests\Feature\Admin;
 
 use App\Http\Middleware\EnsureUserIsNotSuspended;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -294,6 +296,7 @@ class UsersTest extends TestCase
 
     public function test_admin_can_create_a_new_user(): void
     {
+        Notification::fake();
         $admin = $this->makeAdmin();
 
         $response = $this->actingAs($admin)
@@ -304,6 +307,7 @@ class UsersTest extends TestCase
         $this->assertSame('New User', $newUser->name);
         $this->assertSame('new-user', $newUser->username);
         $this->assertCount(0, $newUser->roles);
+        Notification::assertSentTo($newUser, VerifyEmail::class);
     }
 
     public function test_admin_can_create_a_user_with_admin_role(): void
@@ -321,6 +325,37 @@ class UsersTest extends TestCase
 
         $newAdmin = User::where('email', 'admin2@example.com')->firstOrFail();
         $this->assertTrue($newAdmin->hasRole('admin'));
+    }
+
+    public function test_admin_can_create_admin_with_only_first_name(): void
+    {
+        $admin = $this->makeAdmin();
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), $this->newUserPayload([
+                'first_name' => 'Admin',
+                'last_name' => '',
+                'username' => 'admin-only',
+                'email' => 'admin-only@example.com',
+                'role' => 'admin',
+            ]))
+            ->assertRedirect();
+
+        $newAdmin = User::where('email', 'admin-only@example.com')->firstOrFail();
+        $this->assertSame('Admin', $newAdmin->name);
+        $this->assertTrue($newAdmin->hasRole('admin'));
+    }
+
+    public function test_regular_user_still_requires_last_name(): void
+    {
+        $admin = $this->makeAdmin();
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), $this->newUserPayload([
+                'last_name' => '',
+                'role' => 'gebruiker',
+            ]))
+            ->assertSessionHasErrors('last_name');
     }
 
     public function test_store_requires_first_name(): void
@@ -473,6 +508,24 @@ class UsersTest extends TestCase
             ->assertForbidden();
 
         $this->assertTrue($admin->fresh()->hasRole('admin'));
+    }
+
+    public function test_last_admin_can_be_updated_without_posting_visible_role_select(): void
+    {
+        $admin = $this->makeAdmin();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.update', $admin), [
+                'first_name' => 'Admin',
+                'last_name' => '',
+                'username' => $admin->username,
+                'email' => $admin->email,
+                'role' => 'admin',
+            ])
+            ->assertRedirect(route('admin.users.show', $admin));
+
+        $this->assertSame('Admin', $admin->refresh()->name);
+        $this->assertTrue($admin->hasRole('admin'));
     }
 
     public function test_update_requires_unique_email_ignoring_own(): void

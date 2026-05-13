@@ -55,7 +55,11 @@ class AppServiceProvider extends ServiceProvider
                 return (new MailMessage)->action('Reset Password', $url);
             }
 
-            return (new TemplatedMail($template, $notifiable->preferredLocale(), ['url' => $url, 'name' => $notifiable->name]))
+            return (new TemplatedMail($template, $notifiable->preferredLocale(), [
+                'url' => $url,
+                'name' => $notifiable->display_name,
+                'user_name' => $notifiable->display_name,
+            ]))
                 ->to($notifiable->email);
         });
 
@@ -69,7 +73,11 @@ class AppServiceProvider extends ServiceProvider
                 return (new MailMessage)->action('Verify Email Address', $url);
             }
 
-            return (new TemplatedMail($template, $notifiable->preferredLocale(), ['url' => $url, 'name' => $notifiable->name]))
+            return (new TemplatedMail($template, $notifiable->preferredLocale(), [
+                'url' => $url,
+                'name' => $notifiable->display_name,
+                'user_name' => $notifiable->display_name,
+            ]))
                 ->to($notifiable->email);
         });
     }
