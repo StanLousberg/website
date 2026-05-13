@@ -5,13 +5,17 @@ namespace App\Http\Middleware;
 use App\Models\AppSetting;
 use App\Models\User;
 use App\Support\LocaleResolver;
+use App\Support\Locales\LocaleRegistry;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Laravel\Fortify\Features;
 
 class HandleInertiaRequests extends Middleware
 {
-    public function __construct(private LocaleResolver $localeResolver) {}
+    public function __construct(
+        private LocaleResolver $localeResolver,
+        private LocaleRegistry $locales,
+    ) {}
 
     /**
      * The root template that's loaded on the first page visit.
@@ -45,7 +49,8 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $stage = $this->resolveAuthStage($user);
         $currentLocale = $this->localeResolver->resolve($user, $request);
-        $availableLocales = config('app.available_locales', []);
+        $availableLocales = $this->locales->codes();
+        $localeOptions = $this->locales->options();
         $defaultLocale = AppSetting::get('default_locale');
         $registrationEnabled = AppSetting::get('registration_enabled', '1') === '1';
 
@@ -70,6 +75,7 @@ class HandleInertiaRequests extends Middleware
                 'current' => $currentLocale,
                 'fallback' => config('app.fallback_locale'),
                 'available' => $availableLocales,
+                'options' => $localeOptions,
                 'showPicker' => $showPicker,
             ],
             'footer' => [

@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { Head, Link, setLayoutProps, useForm, useHttp, usePage } from '@inertiajs/vue3';
+import { Head, setLayoutProps, useForm, useHttp, usePage } from '@inertiajs/vue3';
+import { trans } from 'laravel-vue-i18n';
 import {
     Eye,
     PencilLine,
     Send,
 } from 'lucide-vue-next';
 import { computed, ref, watch, watchEffect } from 'vue';
-import { trans } from 'laravel-vue-i18n';
+import AdminEmailsController from '@/actions/App/Http/Controllers/Admin/AdminEmailsController';
 import BackButton from '@/components/BackButton.vue';
 import DetailList from '@/components/DetailList.vue';
 import DetailListItem from '@/components/DetailListItem.vue';
@@ -18,7 +19,7 @@ import { Input } from '@/components/ui/input';
 
 import admin from '@/routes/admin';
 import { show as adminEmailShow } from '@/routes/admin/emails';
-import AdminEmailsController from '@/actions/App/Http/Controllers/Admin/AdminEmailsController';
+import type { LocaleOption } from '@/types/locale';
 
 type EmailTemplateDetail = {
     id: number;
@@ -40,18 +41,8 @@ const props = defineProps<{
     template: EmailTemplateDetail;
 }>();
 
-const localeCountryCode: Record<string, string> = {
-    nl: 'nl',
-    en: 'gb',
-};
-
-const localeLabels: Record<string, string> = {
-    en: 'English',
-    nl: 'Nederlands',
-};
-
 const page = usePage();
-const availableLocales = page.props.locale.available as string[];
+const availableLocales = page.props.locale.options as LocaleOption[];
 const selectedLocale = ref<string>(page.props.locale.current);
 
 const categoryLabelMap: Record<EmailTemplateDetail['category'], string> = {
@@ -74,6 +65,7 @@ function showStatus(message: string) {
     if (statusTimer) {
         clearTimeout(statusTimer);
     }
+
     recentlyStatus.value = message;
     statusTimer = setTimeout(() => {
         recentlyStatus.value = '';
@@ -219,16 +211,16 @@ watchEffect(() => {
                             <div class="flex flex-wrap gap-2">
                                 <button
                                     v-for="locale in availableLocales"
-                                    :key="locale"
+                                    :key="locale.value"
                                     type="button"
                                     class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors"
-                                    :class="selectedLocale === locale
+                                    :class="selectedLocale === locale.value
                                         ? 'border-primary bg-primary/5 text-primary font-medium'
                                         : 'border-border bg-background text-foreground hover:border-border/80 hover:bg-muted/50'"
-                                    @click="selectedLocale = locale"
+                                    @click="selectedLocale = locale.value"
                                 >
-                                    <span class="fi" :class="`fi-${localeCountryCode[locale] ?? locale}`" />
-                                    <span>{{ localeLabels[locale] ?? locale.toUpperCase() }}</span>
+                                    <span class="fi" :class="`fi-${locale.flag}`" />
+                                    <span>{{ locale.nativeLabel }}</span>
                                 </button>
                             </div>
                         </div>

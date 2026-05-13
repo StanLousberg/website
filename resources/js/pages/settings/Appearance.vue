@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import AppearanceController from '@/actions/App/Http/Controllers/Settings/AppearanceController';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -12,13 +13,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import AppearanceController from '@/actions/App/Http/Controllers/Settings/AppearanceController';
 import { edit } from '@/routes/appearance';
-
-type LocaleOption = {
-    value: string;
-    label: string;
-};
+import type { LocaleOption } from '@/types/locale';
 
 const props = defineProps<{
     currentLocale: string;
@@ -27,12 +23,7 @@ const props = defineProps<{
 
 const selectedLocale = ref(props.currentLocale);
 
-const localeCountryCode: Record<string, string> = {
-    nl: 'nl',
-    en: 'gb',
-};
-
-const selectedFlag = computed(() => localeCountryCode[selectedLocale.value] ?? selectedLocale.value);
+const selectedOption = computed(() => props.availableLocales.find((locale) => locale.value === selectedLocale.value));
 
 defineOptions({
     layout: {
@@ -74,7 +65,7 @@ defineOptions({
                 <Select v-model="selectedLocale" class="w-full sm:max-w-xs">
                     <SelectTrigger id="locale" class="w-full sm:max-w-xs">
                         <span class="flex items-center gap-2">
-                            <span class="fi shrink-0 text-base" :class="`fi-${selectedFlag}`" />
+                            <span v-if="selectedOption" class="fi shrink-0 text-base" :class="`fi-${selectedOption.flag}`" />
                             <SelectValue :placeholder="$t('settings.language_placeholder')" />
                         </span>
                     </SelectTrigger>
@@ -84,8 +75,8 @@ defineOptions({
                             :key="locale.value"
                             :value="locale.value"
                         >
-                            <span class="fi shrink-0 text-base" :class="`fi-${localeCountryCode[locale.value] ?? locale.value}`" />
-                            {{ locale.label }}
+                            <span class="fi shrink-0 text-base" :class="`fi-${locale.flag}`" />
+                            {{ locale.nativeLabel }}
                         </SelectItem>
                     </SelectContent>
                 </Select>

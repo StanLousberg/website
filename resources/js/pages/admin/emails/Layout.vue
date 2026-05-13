@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { Head, Link, usePage, useForm, useHttp } from '@inertiajs/vue3';
+import { trans } from 'laravel-vue-i18n';
 import { ArrowLeft, PencilLine, Send } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { trans } from 'laravel-vue-i18n';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import admin from '@/routes/admin';
 import { layout as adminEmailsLayout } from '@/routes/admin/emails';
 import { update as layoutUpdate, sendTest as layoutSendTest } from '@/routes/admin/emails/layout';
+import type { LocaleOption } from '@/types/locale';
 
 const props = defineProps<{
     layouts: Record<string, { header_html: string | null; footer_html: string | null }>;
@@ -28,18 +29,8 @@ defineOptions({
     },
 });
 
-const localeLabels: Record<string, string> = {
-    en: 'English',
-    nl: 'Nederlands',
-};
-
-const localeCountryCode: Record<string, string> = {
-    nl: 'nl',
-    en: 'gb',
-};
-
 const page = usePage();
-const availableLocales = page.props.locale.available as string[];
+const availableLocales = page.props.locale.options as LocaleOption[];
 const selectedLocale = ref<string>(page.props.locale.current);
 
 const recentlyStatus = ref<string>('');
@@ -49,6 +40,7 @@ function showStatus(message: string) {
     if (statusTimer) {
         clearTimeout(statusTimer);
     }
+
     recentlyStatus.value = message;
     statusTimer = setTimeout(() => {
         recentlyStatus.value = '';
@@ -130,18 +122,18 @@ const previewHtml = computed<string>(() => {
                     <div class="inline-flex gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-800">
                         <button
                             v-for="locale in availableLocales"
-                            :key="locale"
+                            :key="locale.value"
                             type="button"
                             :class="[
                                 'flex items-center rounded-md px-3.5 py-1.5 transition-colors',
-                                selectedLocale === locale
+                                selectedLocale === locale.value
                                     ? 'bg-white shadow-xs dark:bg-neutral-700 dark:text-neutral-100'
                                     : 'text-neutral-500 hover:bg-neutral-200/60 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-700/60',
                             ]"
-                            @click="selectedLocale = locale"
+                            @click="selectedLocale = locale.value"
                         >
-                            <span class="fi shrink-0 text-base" :class="`fi-${localeCountryCode[locale] ?? locale}`" />
-                            <span class="ml-1.5 text-sm">{{ localeLabels[locale] ?? locale.toUpperCase() }}</span>
+                            <span class="fi shrink-0 text-base" :class="`fi-${locale.flag}`" />
+                            <span class="ml-1.5 text-sm">{{ locale.nativeLabel }}</span>
                         </button>
                     </div>
                 </div>

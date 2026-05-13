@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminSettingsUpdateRequest;
 use App\Models\AppSetting;
+use App\Support\Locales\LocaleRegistry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -12,10 +13,12 @@ use Inertia\Response;
 
 class AdminSettingsController extends Controller
 {
+    public function __construct(private LocaleRegistry $locales) {}
+
     public function edit(Request $request): Response
     {
         return Inertia::render('admin/Settings', [
-            'availableLocales' => config('app.available_locales', []),
+            'availableLocales' => $this->locales->options(),
             'currentDefaultLocale' => AppSetting::get('default_locale'),
             'registrationEnabled' => AppSetting::get('registration_enabled', '1') === '1',
             'footerSocialLinks' => AppSetting::footerSocialLinks(),

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
+import { trans } from 'laravel-vue-i18n';
 import { AlertTriangle, FileText, Shield } from 'lucide-vue-next';
 import { ref } from 'vue';
-import { trans } from 'laravel-vue-i18n';
 import SaveButton from '@/components/SaveButton.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,8 +14,9 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import admin from '@/routes/admin';
-import { update as updateTerms } from '@/routes/admin/legal/terms';
 import { update as updatePrivacy } from '@/routes/admin/legal/privacy';
+import { update as updateTerms } from '@/routes/admin/legal/terms';
+import type { LocaleOption } from '@/types/locale';
 
 type LegalEntry = {
     content: string;
@@ -24,7 +25,7 @@ type LegalEntry = {
 };
 
 const props = defineProps<{
-    availableLocales: string[];
+    availableLocales: LocaleOption[];
     contents: Record<string, { terms_of_service: LegalEntry; privacy_policy: LegalEntry }>;
 }>();
 
@@ -39,17 +40,7 @@ defineOptions({
     },
 });
 
-const localeCountryCode: Record<string, string> = {
-    nl: 'nl',
-    en: 'gb',
-};
-
-const localeLabels: Record<string, string> = {
-    en: 'English',
-    nl: 'Nederlands',
-};
-
-const selectedLocale = ref<string>(props.availableLocales[0] ?? 'en');
+const selectedLocale = ref<string>(props.availableLocales[0]?.value ?? 'en');
 
 // Terms form
 const termsForm = useForm({
@@ -126,18 +117,18 @@ function dialogTitle(): string {
         <div class="flex flex-wrap gap-2">
             <button
                 v-for="locale in availableLocales"
-                :key="locale"
+                :key="locale.value"
                 type="button"
                 class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors"
                 :class="
-                    selectedLocale === locale
+                    selectedLocale === locale.value
                         ? 'border-primary bg-primary/5 text-primary font-medium'
                         : 'border-border bg-background text-foreground hover:border-border/80 hover:bg-muted/50'
                 "
-                @click="switchLocale(locale)"
+                @click="switchLocale(locale.value)"
             >
-                <span class="fi" :class="`fi-${localeCountryCode[locale] ?? locale}`" />
-                <span>{{ localeLabels[locale] ?? locale.toUpperCase() }}</span>
+                <span class="fi" :class="`fi-${locale.flag}`" />
+                <span>{{ locale.nativeLabel }}</span>
             </button>
         </div>
 

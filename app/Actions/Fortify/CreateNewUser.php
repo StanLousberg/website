@@ -6,6 +6,7 @@ use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\AppSetting;
 use App\Models\User;
+use App\Support\Locales\LocaleRegistry;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -38,7 +39,7 @@ class CreateNewUser implements CreatesNewUsers
             [
                 ...$this->profileRules(),
                 'password' => $this->passwordRules(),
-                'locale' => ['nullable', Rule::in(config('app.available_locales', []))],
+                'locale' => ['nullable', Rule::in(app(LocaleRegistry::class)->codes())],
                 'legal_acceptance' => ['required', 'accepted'],
             ],
             [],

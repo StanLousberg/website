@@ -4,8 +4,9 @@ import { Link2, Settings2, Share2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import SaveButton from '@/components/SaveButton.vue';
 import SocialIcon from '@/components/SocialIcon.vue';
-import { update } from '@/routes/admin/settings';
 import { settings as adminSettings } from '@/routes/admin';
+import { update } from '@/routes/admin/settings';
+import type { LocaleOption } from '@/types/locale';
 
 type FooterSocialLink = {
     key: string;
@@ -16,7 +17,7 @@ type FooterSocialLink = {
 };
 
 const props = defineProps<{
-    availableLocales: string[];
+    availableLocales: LocaleOption[];
     currentDefaultLocale: string | null;
     registrationEnabled: boolean;
     footerSocialLinks: FooterSocialLink[];
@@ -50,20 +51,6 @@ const socialForm = useForm({
         defaultUrl: link.defaultUrl,
     })),
 });
-
-const localeCountryCode: Record<string, string> = {
-    nl: 'nl',
-    en: 'gb',
-};
-
-function localeLabel(locale: string): string {
-    const labels: Record<string, string> = {
-        nl: 'Nederlands',
-        en: 'English',
-    };
-
-    return labels[locale] ?? locale.toUpperCase();
-}
 
 function fieldError(index: number, field: 'url'): string | undefined {
     return socialForm.errors[`social_links.${index}.${field}`];
@@ -129,14 +116,14 @@ function submitSocialLinks() {
 
                             <button
                                 v-for="locale in availableLocales"
-                                :key="locale"
+                                :key="locale.value"
                                 type="button"
                                 class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors"
-                                :class="selectedLocale === locale ? 'border-primary bg-primary/5 font-medium text-primary' : 'border-border bg-background text-foreground hover:border-border/80 hover:bg-muted/50'"
-                                @click="selectedLocale = locale"
+                                :class="selectedLocale === locale.value ? 'border-primary bg-primary/5 font-medium text-primary' : 'border-border bg-background text-foreground hover:border-border/80 hover:bg-muted/50'"
+                                @click="selectedLocale = locale.value"
                             >
-                                <span class="fi" :class="`fi-${localeCountryCode[locale] ?? locale}`" />
-                                {{ localeLabel(locale) }}
+                                <span class="fi" :class="`fi-${locale.flag}`" />
+                                {{ locale.nativeLabel }}
                             </button>
                         </div>
                     </div>

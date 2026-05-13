@@ -4,13 +4,16 @@ namespace App\Support;
 
 use App\Models\AppSetting;
 use App\Models\User;
+use App\Support\Locales\LocaleRegistry;
 use Illuminate\Http\Request;
 
 class LocaleResolver
 {
+    public function __construct(private ?LocaleRegistry $locales = null) {}
+
     public function resolve(?User $user, ?Request $request = null): string
     {
-        $availableLocales = config('app.available_locales', [config('app.locale')]);
+        $availableLocales = $this->locales()->codes();
 
         // 1. Authenticated user's saved locale
         $preferredLocale = $user?->locale;
@@ -34,5 +37,10 @@ class LocaleResolver
 
         // 4. Application fallback
         return config('app.locale');
+    }
+
+    private function locales(): LocaleRegistry
+    {
+        return $this->locales ??= app(LocaleRegistry::class);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Support\Locales\LocaleRegistry;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,7 +25,7 @@ class AppearanceUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'locale' => ['required', 'string', Rule::in(config('app.available_locales', []))],
+            'locale' => ['required', 'string', Rule::in(app(LocaleRegistry::class)->codes())],
         ];
     }
 }

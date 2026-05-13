@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\AppearanceUpdateRequest;
+use App\Support\Locales\LocaleRegistry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -11,6 +12,8 @@ use Inertia\Response;
 
 class AppearanceController extends Controller
 {
+    public function __construct(private LocaleRegistry $locales) {}
+
     /**
      * Show the user's appearance settings page.
      */
@@ -18,13 +21,7 @@ class AppearanceController extends Controller
     {
         return Inertia::render('settings/Appearance', [
             'currentLocale' => $request->user()->locale ?? app()->getLocale(),
-            'availableLocales' => collect(config('app.available_locales', []))
-                ->map(fn (string $locale): array => [
-                    'value' => $locale,
-                    'label' => $this->localeLabel($locale),
-                ])
-                ->values()
-                ->all(),
+            'availableLocales' => $this->locales->options(),
         ]);
     }
 
@@ -38,14 +35,5 @@ class AppearanceController extends Controller
         ]);
 
         return to_route('appearance.edit');
-    }
-
-    private function localeLabel(string $locale): string
-    {
-        return match ($locale) {
-            'nl' => 'Nederlands',
-            'en' => 'English',
-            default => strtoupper($locale),
-        };
     }
 }

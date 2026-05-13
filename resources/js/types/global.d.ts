@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { LocaleOption } from '@/types/locale';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -22,6 +23,7 @@ declare module '@inertiajs/core' {
                 current: string;
                 fallback: string;
                 available: string[];
+                options: LocaleOption[];
                 showPicker: boolean;
             };
             showCookieConsent: boolean;

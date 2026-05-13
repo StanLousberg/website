@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminLegalUpdateRequest;
 use App\Models\LegalContent;
+use App\Support\Locales\LocaleRegistry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -12,9 +13,11 @@ use Inertia\Response;
 
 class AdminLegalController extends Controller
 {
+    public function __construct(private LocaleRegistry $locales) {}
+
     public function edit(Request $request): Response
     {
-        $availableLocales = config('app.available_locales', []);
+        $availableLocales = $this->locales->codes();
 
         $contents = [];
         foreach ($availableLocales as $locale) {
@@ -25,7 +28,7 @@ class AdminLegalController extends Controller
         }
 
         return Inertia::render('admin/Legal', [
-            'availableLocales' => $availableLocales,
+            'availableLocales' => $this->locales->options(),
             'contents' => $contents,
         ]);
     }

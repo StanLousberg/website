@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\AppSetting;
+use App\Support\Locales\LocaleRegistry;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,7 +25,7 @@ class AdminSettingsUpdateRequest extends FormRequest
             ->all();
 
         return [
-            'default_locale' => ['sometimes', 'nullable', Rule::in(config('app.available_locales', []))],
+            'default_locale' => ['sometimes', 'nullable', Rule::in(app(LocaleRegistry::class)->codes())],
             'registration_enabled' => ['sometimes', 'boolean'],
             'social_links' => ['sometimes', 'array', 'size:'.count($platformKeys)],
             'social_links.*.key' => ['required_with:social_links', 'string', 'distinct', Rule::in($platformKeys)],

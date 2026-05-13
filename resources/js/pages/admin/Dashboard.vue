@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import { ShieldCheck, Globe } from 'lucide-vue-next';
+import { Head, usePage } from '@inertiajs/vue3';
+import type { ApexOptions } from 'apexcharts';
 import { trans } from 'laravel-vue-i18n';
+import { ShieldCheck, Globe } from 'lucide-vue-next';
 import { computed } from 'vue';
 import VueApexCharts from 'vue3-apexcharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppearance } from '@/composables/useAppearance';
 import { dashboard as adminDashboard } from '@/routes/admin';
+import type { LocaleOption } from '@/types/locale';
 
 const { resolvedAppearance } = useAppearance();
 
@@ -37,23 +39,19 @@ defineOptions({
     },
 });
 
-const localeCountryCode: Record<string, string> = {
-    nl: 'nl',
-    en: 'gb',
-};
-
-function localeFlag(locale: string): string | null {
-    return localeCountryCode[locale] ?? null;
-}
+const page = usePage();
+const localeOptions = computed<LocaleOption[]>(() => page.props.locale.options);
 
 function localeLabel(locale: string): string {
-    const labels: Record<string, string> = {
-        nl: 'NL',
-        en: 'EN',
-        unknown: '?',
-    };
+    if (locale === 'unknown') {
+        return '?';
+    }
 
-    return labels[locale] ?? locale.toUpperCase();
+    return localeOptions.value.find((option) => option.value === locale)?.label ?? locale.toUpperCase();
+}
+
+function localeFlag(locale: string): string | null {
+    return localeOptions.value.find((option) => option.value === locale)?.flag ?? null;
 }
 
 const chartSeries = computed(() => [
@@ -71,7 +69,7 @@ const chartSeries = computed(() => [
     },
 ]);
 
-const chartOptions = computed(() => ({
+const chartOptions = computed<ApexOptions>(() => ({
     chart: {
         type: 'area',
         toolbar: { show: false },

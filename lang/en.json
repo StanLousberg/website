@@ -1,4 +1,10 @@
 {
+    "_locale": {
+        "name": "English",
+        "native_name": "English",
+        "flag": "gb",
+        "enabled": true
+    },
     "cookie_consent.title": "Cookies",
     "cookie_consent.description": "This website uses cookies to function properly and to remember your preferences.",
     "cookie_consent.show_details": "Show cookie details",

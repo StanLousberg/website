@@ -1,6 +1,6 @@
-import { createApp, createSSRApp, h } from 'vue';
 import { createInertiaApp, router } from '@inertiajs/vue3';
 import { I18n, i18nVue, loadLanguageAsync } from 'laravel-vue-i18n';
+import { createApp, createSSRApp, h } from 'vue';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
@@ -19,35 +19,42 @@ type PagePropsWithLocale = {
 const languages = import.meta.glob(['../../lang/*.json', '!../../lang/php_*.json'], {
     eager: true,
     import: 'default',
-}) as Record<string, Record<string, string>>;
+}) as Record<string, Record<string, unknown>>;
 const fallbackMessages = languages[`../../lang/${fallbackLocale}.json`] ?? {};
+
+const translationMessages = (messages: Record<string, unknown>): Record<string, string> => Object.fromEntries(
+    Object.entries(messages).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+);
 
 /**
  * Returns the flat translation messages for a locale synchronously.
  * Falls back progressively: exact locale → short locale → fallback locale.
  */
 const resolveLanguage = (lang: string): Record<string, string> => {
-    const normalizedLang = lang.toLowerCase().replace('-', '_');
-    const shortLang = normalizedLang.split(/[-_]/)[0];
-    const directMessages = languages[`../../lang/${normalizedLang}.json`];
+    const normalizedLang = lang.replace('_', '-');
+    const normalizedLowerLang = normalizedLang.toLowerCase();
+    const shortLang = normalizedLowerLang.split(/[-_]/)[0];
+    const directMessages = languages[`../../lang/${lang}.json`]
+        ?? languages[`../../lang/${normalizedLang}.json`]
+        ?? languages[`../../lang/${normalizedLowerLang}.json`];
     const shortMessages = languages[`../../lang/${shortLang}.json`];
 
     if (directMessages) {
-        return directMessages;
+        return translationMessages(directMessages);
     }
 
     if (shortMessages) {
-        return shortMessages;
+        return translationMessages(shortMessages);
     }
 
     // laravel-vue-i18n internally resolves both "xx" and "php_xx".
     // If we fallback to "en" for missing php_* files, English keys can override
     // the active locale and make the UI appear untranslated after language switches.
-    if (normalizedLang.startsWith('php_')) {
+    if (lang.startsWith('php_')) {
         return {};
     }
 
-    return fallbackMessages;
+    return translationMessages(fallbackMessages);
 };
 
 const getLocaleFromProps = (pageProps: Record<string, unknown> | undefined): string => {

@@ -24,8 +24,12 @@ class AppearanceTest extends TestCase
                 ->has('availableLocales', 2)
                 ->where('availableLocales.0.value', 'en')
                 ->where('availableLocales.0.label', 'English')
+                ->where('availableLocales.0.nativeLabel', 'English')
+                ->where('availableLocales.0.flag', 'gb')
                 ->where('availableLocales.1.value', 'nl')
-                ->where('availableLocales.1.label', 'Nederlands')
+                ->where('availableLocales.1.label', 'Dutch')
+                ->where('availableLocales.1.nativeLabel', 'Nederlands')
+                ->where('availableLocales.1.flag', 'nl')
             );
     }
 

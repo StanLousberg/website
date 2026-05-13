@@ -1,4 +1,10 @@
 {
+    "_locale": {
+        "name": "Dutch",
+        "native_name": "Nederlands",
+        "flag": "nl",
+        "enabled": true
+    },
     "cookie_consent.title": "Cookies",
     "cookie_consent.description": "Deze website maakt gebruik van cookies om goed te functioneren en om jouw voorkeuren te onthouden.",
     "cookie_consent.show_details": "Cookiedetails bekijken",

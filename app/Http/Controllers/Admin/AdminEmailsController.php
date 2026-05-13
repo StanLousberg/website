@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\EmailTemplateUpdateRequest;
 use App\Mail\EmailTemplateTestMail;
 use App\Models\EmailLayout;
 use App\Models\EmailTemplate;
+use App\Support\Locales\LocaleRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,8 @@ use Inertia\Response;
 
 class AdminEmailsController extends Controller
 {
+    public function __construct(private LocaleRegistry $locales) {}
+
     /**
      * Handle the incoming request.
      */
@@ -128,7 +131,7 @@ class AdminEmailsController extends Controller
         $request->validate([
             'subject' => ['required', 'string', 'max:255'],
             'html' => ['nullable', 'string'],
-            'locale' => ['nullable', 'string', Rule::in(config('app.available_locales', []))],
+            'locale' => ['nullable', 'string', Rule::in($this->locales->codes())],
         ]);
 
         $subject = $request->string('subject')->value();

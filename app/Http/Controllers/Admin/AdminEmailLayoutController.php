@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\EmailLayoutUpdateRequest;
 use App\Mail\EmailTemplateTestMail;
 use App\Models\EmailLayout;
+use App\Support\Locales\LocaleRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,9 +17,11 @@ use Inertia\Response;
 
 class AdminEmailLayoutController extends Controller
 {
+    public function __construct(private LocaleRegistry $locales) {}
+
     public function edit(Request $request): Response
     {
-        $availableLocales = config('app.available_locales', []);
+        $availableLocales = $this->locales->codes();
 
         $layouts = EmailLayout::whereIn('locale', $availableLocales)
             ->get()
@@ -46,7 +49,7 @@ class AdminEmailLayoutController extends Controller
     public function sendTest(Request $request): JsonResponse
     {
         $request->validate([
-            'locale' => ['required', 'string', Rule::in(config('app.available_locales', []))],
+            'locale' => ['required', 'string', Rule::in($this->locales->codes())],
         ]);
 
         $locale = $request->string('locale')->value();
