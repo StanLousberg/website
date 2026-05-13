@@ -8,6 +8,7 @@ import LinkButton from '@/components/LinkButton.vue';
 import PageSection from '@/components/PageSection.vue';
 import Pagination from '@/components/Pagination.vue';
 import SearchInput from '@/components/SearchInput.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -52,6 +53,11 @@ type UserRow = {
     roleKey: string;
     lastSeen: string | null;
     lastSeenState: 'never' | 'recent' | null;
+    isSuspended: boolean;
+    suspendedAt: string | null;
+    suspendedUntil: string | null;
+    suspendedReason: string | null;
+    suspendedByName: string | null;
     twoFactorEnabled: boolean;
 };
 
@@ -83,6 +89,7 @@ const props = defineProps<{
     filters: {
         search: string;
         role: string;
+        status: string;
         twoFactor: string;
     };
 }>();
@@ -94,10 +101,11 @@ const roleTranslationKeys: Record<string, string> = {
 
 const search = ref(props.filters.search);
 const selectedRole = ref<string | undefined>(props.filters.role || undefined);
+const selectedStatus = ref<string | undefined>(props.filters.status || undefined);
 const selectedTwoFactor = ref<string | undefined>(props.filters.twoFactor || undefined);
 
 const hasActiveFilters = computed(
-    () => search.value !== '' || !!selectedRole.value || !!selectedTwoFactor.value,
+    () => search.value !== '' || !!selectedRole.value || !!selectedStatus.value || !!selectedTwoFactor.value,
 );
 
 function navigate(): void {
@@ -106,6 +114,7 @@ function navigate(): void {
         {
             ...(search.value && { search: search.value }),
             ...(selectedRole.value && { role: selectedRole.value }),
+            ...(selectedStatus.value && { status: selectedStatus.value }),
             ...(selectedTwoFactor.value && { twoFactor: selectedTwoFactor.value }),
         },
         { preserveState: true, replace: true },
@@ -115,6 +124,7 @@ function navigate(): void {
 function clearFilters(): void {
     search.value = '';
     selectedRole.value = undefined;
+    selectedStatus.value = undefined;
     selectedTwoFactor.value = undefined;
     navigate();
 }
@@ -126,7 +136,7 @@ watch(search, () => {
     searchTimeout = setTimeout(navigate, 300);
 });
 
-watch([selectedRole, selectedTwoFactor], () => {
+watch([selectedRole, selectedStatus, selectedTwoFactor], () => {
     navigate();
 });
 </script>
@@ -156,6 +166,20 @@ watch([selectedRole, selectedTwoFactor], () => {
                         <SelectContent>
                             <SelectItem v-for="role in roles" :key="role.key" :value="role.key">
                                 {{ roleTranslationKeys[role.key] ? $t(roleTranslationKeys[role.key]) : role.label }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    <Select v-model="selectedStatus">
+                        <SelectTrigger class="w-full @[640px]:w-44">
+                            <SelectValue :placeholder="$t('pages.admin_users.filter.all_statuses')" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="active">
+                                {{ $t('pages.admin_users.status.active') }}
+                            </SelectItem>
+                            <SelectItem value="suspended">
+                                {{ $t('pages.admin_users.status.suspended') }}
                             </SelectItem>
                         </SelectContent>
                     </Select>
@@ -288,7 +312,7 @@ watch([selectedRole, selectedTwoFactor], () => {
                             </Link>
                             <div class="flex flex-col gap-1">
                                 <span class="font-medium text-foreground">{{ user.displayName }}</span>
-                                <span class="text-xs text-muted-foreground">@{{ user.username }}</span>
+                                <span class="text-xs text-muted-foreground">{{ user.username }}</span>
                                 <span class="text-sm text-muted-foreground">{{ user.email }}</span>
                             </div>
                         </div>
@@ -306,7 +330,7 @@ watch([selectedRole, selectedTwoFactor], () => {
                         </Button>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-3 text-sm">
+                    <div class="grid grid-cols-2 gap-3 text-sm @[520px]:grid-cols-4">
                         <div class="space-y-1">
                             <p class="text-xs uppercase tracking-wide text-muted-foreground">
                                 {{ $t('pages.admin_users.table.columns.role') }}
@@ -336,6 +360,15 @@ watch([selectedRole, selectedTwoFactor], () => {
 
                         <div class="space-y-1">
                             <p class="text-xs uppercase tracking-wide text-muted-foreground">
+                                {{ $t('pages.admin_users.table.columns.status') }}
+                            </p>
+                            <Badge :variant="user.isSuspended ? 'destructive' : 'secondary'">
+                                {{ user.isSuspended ? $t('pages.admin_users.status.suspended') : $t('pages.admin_users.status.active') }}
+                            </Badge>
+                        </div>
+
+                        <div class="space-y-1">
+                            <p class="text-xs uppercase tracking-wide text-muted-foreground">
                                 {{ $t('pages.admin_users.table.columns.last_seen') }}
                             </p>
                             <p class="text-foreground">
@@ -357,6 +390,7 @@ watch([selectedRole, selectedTwoFactor], () => {
                             <th class="px-4 py-3 font-medium">{{ $t('pages.admin_users.table.columns.id') }}</th>
                             <th class="px-4 py-3 font-medium">{{ $t('pages.admin_users.table.columns.user') }}</th>
                             <th class="px-4 py-3 font-medium">{{ $t('pages.admin_users.table.columns.role') }}</th>
+                            <th class="w-32 px-4 py-3 font-medium">{{ $t('pages.admin_users.table.columns.status') }}</th>
                             <th class="w-16 px-4 py-3 text-center font-medium">{{ $t('pages.admin_users.table.columns.two_factor') }}</th>
                             <th class="w-36 px-3 py-3 font-medium">{{ $t('pages.admin_users.table.columns.last_seen') }}</th>
                             <th class="w-28 px-2 py-3 text-right font-medium">{{ $t('pages.admin_users.table.columns.actions') }}</th>
@@ -365,7 +399,7 @@ watch([selectedRole, selectedTwoFactor], () => {
 
                     <tbody>
                         <tr v-if="users.data.length === 0">
-                            <td colspan="6" class="px-4 py-8 text-center text-sm text-muted-foreground">
+                            <td colspan="7" class="px-4 py-8 text-center text-sm text-muted-foreground">
                                 {{ $t('pages.admin_users.no_results') }}
                             </td>
                         </tr>
@@ -386,12 +420,17 @@ watch([selectedRole, selectedTwoFactor], () => {
                             <td class="px-4 py-4 align-middle">
                                 <div class="flex flex-col gap-1">
                                     <span class="font-medium text-foreground">{{ user.displayName }}</span>
-                                    <span class="text-xs text-muted-foreground">@{{ user.username }}</span>
+                                    <span class="text-xs text-muted-foreground">{{ user.username }}</span>
                                     <span class="text-sm text-muted-foreground">{{ user.email }}</span>
                                 </div>
                             </td>
                             <td class="px-4 py-4 align-middle text-foreground">
                                 {{ roleTranslationKeys[user.roleKey] ? $t(roleTranslationKeys[user.roleKey]) : user.role }}
+                            </td>
+                            <td class="px-4 py-4 align-middle">
+                                <Badge :variant="user.isSuspended ? 'destructive' : 'secondary'">
+                                    {{ user.isSuspended ? $t('pages.admin_users.status.suspended') : $t('pages.admin_users.status.active') }}
+                                </Badge>
                             </td>
                             <td class="px-4 py-4 align-middle">
                                 <div class="flex justify-center">

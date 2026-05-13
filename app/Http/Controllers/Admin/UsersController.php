@@ -20,11 +20,12 @@ class UsersController extends Controller
     {
         $search = $request->string('search')->trim()->value();
         $role = $request->string('role')->trim()->lower()->value();
+        $status = $request->string('status')->trim()->lower()->value();
         $twoFactor = $request->string('twoFactor')->trim()->lower()->value();
 
         $users = User::query()
-            ->with('roles:name')
-            ->select(['id', 'first_name', 'last_name', 'username', 'email', 'last_seen_at', 'two_factor_confirmed_at'])
+            ->with(['roles:name', 'suspendedBy:id,first_name,last_name,username,email'])
+            ->select(['id', 'first_name', 'last_name', 'username', 'email', 'last_seen_at', 'suspended_at', 'suspended_until', 'suspended_reason', 'suspended_by_id', 'two_factor_confirmed_at'])
             ->when($search, fn ($q) => $q->where(fn ($q) => $q
                 ->whereLike('first_name', "%{$search}%")
                 ->orWhereLike('last_name', "%{$search}%")
@@ -33,6 +34,14 @@ class UsersController extends Controller
             ))
             ->when($role === 'gebruiker', fn ($q) => $q->whereDoesntHave('roles'))
             ->when($role && $role !== 'gebruiker', fn ($q) => $q->whereHas('roles', fn ($q) => $q->whereRaw('LOWER(name) = ?', [$role])))
+            ->when($status === 'active', fn ($q) => $q->where(fn ($q) => $q
+                ->whereNull('suspended_at')
+                ->orWhere(fn ($q) => $q->whereNotNull('suspended_until')->where('suspended_until', '<=', now()))
+            ))
+            ->when($status === 'suspended', fn ($q) => $q
+                ->whereNotNull('suspended_at')
+                ->where(fn ($q) => $q->whereNull('suspended_until')->orWhere('suspended_until', '>', now()))
+            )
             ->when($twoFactor === 'enabled', fn ($q) => $q->whereNotNull('two_factor_confirmed_at'))
             ->when($twoFactor === 'disabled', fn ($q) => $q->whereNull('two_factor_confirmed_at'))
             ->orderByRaw(
@@ -50,6 +59,7 @@ class UsersController extends Controller
             'filters' => [
                 'search' => $search,
                 'role' => $role,
+                'status' => $status,
                 'twoFactor' => $twoFactor,
             ],
         ]);
@@ -89,6 +99,11 @@ class UsersController extends Controller
             'roleKey' => Str::lower($role),
             'lastSeen' => $lastSeen,
             'lastSeenState' => $lastSeenState,
+            'isSuspended' => $user->isSuspended(),
+            'suspendedAt' => $user->suspended_at?->toDateTimeString(),
+            'suspendedUntil' => $user->suspended_until?->toDateTimeString(),
+            'suspendedReason' => $user->suspended_reason,
+            'suspendedByName' => $user->suspendedBy?->display_name,
             'twoFactorEnabled' => $user->two_factor_confirmed_at !== null,
         ];
     }

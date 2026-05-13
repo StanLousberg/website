@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Http\Middleware\EnsureUserIsNotSuspended;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
@@ -145,6 +147,45 @@ class UsersTest extends TestCase
             );
     }
 
+    public function test_users_index_can_be_filtered_by_active_status(): void
+    {
+        $admin = $this->makeAdmin();
+        $activeUser = User::factory()->create(['name' => 'Active User']);
+        User::factory()->create([
+            'name' => 'Suspended User',
+            'suspended_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users', ['status' => 'active']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 2)
+                ->where('filters.status', 'active')
+                ->where('users.data.1.id', $activeUser->id)
+                ->where('users.data.1.isSuspended', false)
+            );
+    }
+
+    public function test_users_index_can_be_filtered_by_suspended_status(): void
+    {
+        $admin = $this->makeAdmin();
+        User::factory()->create();
+        $suspendedUser = User::factory()->create([
+            'suspended_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users', ['status' => 'suspended']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('filters.status', 'suspended')
+                ->where('users.data.0.id', $suspendedUser->id)
+                ->where('users.data.0.isSuspended', true)
+            );
+    }
+
     // -------------------------------------------------------------------------
     // Show
     // -------------------------------------------------------------------------
@@ -180,7 +221,30 @@ class UsersTest extends TestCase
                 ->where('user.id', $user->id)
                 ->where('user.displayName', $user->display_name)
                 ->where('user.email', $user->email)
+                ->where('user.isSuspended', false)
                 ->has('roles')
+            );
+    }
+
+    public function test_user_detail_contains_suspension_status_props(): void
+    {
+        $admin = $this->makeAdmin();
+        $user = User::factory()->create([
+            'suspended_at' => now(),
+            'suspended_until' => now()->addDay(),
+            'suspended_reason' => 'Policy review',
+            'suspended_by_id' => $admin->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.show', $user))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('user.isSuspended', true)
+                ->where('user.suspendedReason', 'Policy review')
+                ->where('user.suspendedByName', $admin->display_name)
+                ->has('user.suspendedAt')
+                ->has('user.suspendedUntil')
             );
     }
 
@@ -428,6 +492,148 @@ class UsersTest extends TestCase
             ->patch(route('admin.users.update', $user), $this->existingUserPayload($user, [
                 'email' => 'taken@example.com',
             ]))->assertSessionHasErrors('email');
+    }
+
+    // -------------------------------------------------------------------------
+    // Suspension
+    // -------------------------------------------------------------------------
+
+    public function test_guests_cannot_suspend_users(): void
+    {
+        $user = User::factory()->create();
+
+        $this->patch(route('admin.users.suspend', $user))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_non_admin_cannot_suspend_users(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->actingAs($other)
+            ->patch(route('admin.users.suspend', $user))
+            ->assertForbidden();
+    }
+
+    public function test_admin_can_suspend_a_regular_user(): void
+    {
+        $admin = $this->makeAdmin();
+        $user = User::factory()->create();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.suspend', $user), [
+                'reason' => 'Terms violation',
+                'suspended_until' => now()->addDay()->format('Y-m-d H:i:s'),
+            ])
+            ->assertRedirect(route('admin.users.show', $user));
+
+        $user->refresh();
+        $this->assertTrue($user->isSuspended());
+        $this->assertSame('Terms violation', $user->suspended_reason);
+        $this->assertSame($admin->id, $user->suspended_by_id);
+        $this->assertNotNull($user->suspended_until);
+    }
+
+    public function test_suspended_user_cannot_login(): void
+    {
+        $user = User::factory()->create([
+            'suspended_at' => now(),
+        ]);
+
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => $this->validPassword(),
+        ])->assertSessionHasErrors([
+            'email' => trans('auth.suspended'),
+        ]);
+
+        $this->assertGuest();
+    }
+
+    public function test_authenticated_suspended_user_is_logged_out_by_middleware(): void
+    {
+        $user = User::factory()->create([
+            'suspended_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status', trans('auth.suspended'));
+
+        $this->assertGuest();
+    }
+
+    public function test_admin_can_unsuspend_user(): void
+    {
+        $admin = $this->makeAdmin();
+        $user = User::factory()->create([
+            'suspended_at' => now(),
+            'suspended_until' => now()->addDay(),
+            'suspended_reason' => 'Review',
+            'suspended_by_id' => $admin->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.unsuspend', $user))
+            ->assertRedirect(route('admin.users.show', $user));
+
+        $user->refresh();
+        $this->assertFalse($user->isSuspended());
+        $this->assertNull($user->suspended_at);
+        $this->assertNull($user->suspended_until);
+        $this->assertNull($user->suspended_reason);
+        $this->assertNull($user->suspended_by_id);
+    }
+
+    public function test_admin_cannot_suspend_themselves(): void
+    {
+        $admin = $this->makeAdmin();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.suspend', $admin))
+            ->assertForbidden();
+
+        $this->assertFalse($admin->refresh()->isSuspended());
+    }
+
+    public function test_last_active_admin_cannot_be_suspended(): void
+    {
+        $targetAdmin = $this->makeAdmin();
+        $suspendedAdmin = $this->makeAdmin();
+        $suspendedAdmin->forceFill(['suspended_at' => now()])->save();
+
+        $this->withoutMiddleware(EnsureUserIsNotSuspended::class);
+
+        $this->actingAs($suspendedAdmin)
+            ->patch(route('admin.users.suspend', $targetAdmin))
+            ->assertForbidden();
+
+        $this->assertFalse($targetAdmin->refresh()->isSuspended());
+    }
+
+    public function test_suspending_user_removes_existing_sessions(): void
+    {
+        $admin = $this->makeAdmin();
+        $user = User::factory()->create();
+
+        DB::table('sessions')->insert([
+            'id' => 'managed-user-session',
+            'user_id' => $user->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => 'payload',
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.suspend', $user))
+            ->assertRedirect(route('admin.users.show', $user));
+
+        $this->assertDatabaseMissing('sessions', [
+            'id' => 'managed-user-session',
+        ]);
     }
 
     // -------------------------------------------------------------------------

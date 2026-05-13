@@ -20,7 +20,7 @@ Route::get('privacy-policy', [LegalPageController::class, 'privacy'])->name('pri
 Route::post('locale', GuestLocaleController::class)->name('locale.store');
 Route::post('cookie-consent', CookieConsentController::class)->name('cookie-consent.store');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'not_suspended', 'verified'])->group(function () {
     Route::get('two-factor-onboarding', TwoFactorOnboardingController::class)->name('two-factor.onboarding');
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::middleware('role:admin')->group(function () {
@@ -41,6 +41,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('admin/users', [UserController::class, 'store'])->name('admin.users.store');
         Route::get('admin/users/{user}', [UserController::class, 'show'])->name('admin.users.show');
         Route::patch('admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
+        Route::patch('admin/users/{user}/suspend', [UserController::class, 'suspend'])->name('admin.users.suspend');
+        Route::patch('admin/users/{user}/unsuspend', [UserController::class, 'unsuspend'])->name('admin.users.unsuspend');
         Route::delete('admin/users/{user}', [UserController::class, 'destroy'])->name('admin.users.destroy');
         Route::delete('admin/users/{user}/two-factor', [UserController::class, 'destroyTwoFactor'])->name('admin.users.two-factor.destroy');
     });
