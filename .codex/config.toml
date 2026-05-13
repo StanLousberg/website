@@ -1,4 +1,4 @@
 [mcp_servers.laravel-boost]
-command = "vendor/bin/sail"
-args = ["artisan", "boost:mcp"]
+command = "wsl.exe"
+args = ["-e", "bash", "-lc", "cd /home/stan/template && ./vendor/bin/sail artisan boost:mcp"]
 cwd = "/home/stan/template"
