@@ -14,6 +14,14 @@ class TemplatedEmailService
      */
     public function send(User $recipient, string $templateKey, array $variables = []): bool
     {
+        return $this->sendToAddress($recipient, $recipient->email, $templateKey, $variables);
+    }
+
+    /**
+     * @param  array<string, string|null>  $variables
+     */
+    public function sendToAddress(User $recipient, string $email, string $templateKey, array $variables = []): bool
+    {
         $template = EmailTemplate::query()
             ->where('key', $templateKey)
             ->where('enabled', true)
@@ -24,7 +32,7 @@ class TemplatedEmailService
             return false;
         }
 
-        Mail::to($recipient->email)->send(new TemplatedMail(
+        Mail::to($email)->send(new TemplatedMail(
             $template,
             $recipient->preferredLocale(),
             $this->normalizeVariables($recipient, $variables),

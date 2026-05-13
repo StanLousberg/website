@@ -18,7 +18,6 @@ trait ProfileValidationRules
             'first_name' => $this->nameRules(),
             'last_name' => $this->nameRules(),
             'username' => $this->usernameRules($userId),
-            'email' => $this->emailRules($userId),
         ];
     }
 

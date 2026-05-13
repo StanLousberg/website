@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, Link, usePage } from '@inertiajs/vue3';
+import { Form, Head, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Heading from '@/components/Heading.vue';
@@ -10,14 +10,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useInitials } from '@/composables/useInitials';
 import { edit } from '@/routes/profile';
-import { send } from '@/routes/verification';
-
-type Props = {
-    mustVerifyEmail: boolean;
-    status?: string;
-};
-
-defineProps<Props>();
 
 defineOptions({
     layout: {
@@ -34,7 +26,11 @@ const page = usePage();
 const user = computed(() => page.props.auth.user);
 const { getInitials } = useInitials();
 const displayName = computed(
-    () => user.value.display_name || user.value.full_name || user.value.username || user.value.name,
+    () =>
+        user.value.display_name ||
+        user.value.full_name ||
+        user.value.username ||
+        user.value.name,
 );
 
 const avatarPreview = ref<string | null>(null);
@@ -53,7 +49,7 @@ function onAvatarChange(event: Event) {
 
     <h1 class="sr-only">{{ $t('pages.profile_settings.meta_title') }}</h1>
 
-    <div class="rounded-xl border border-border/70 p-6 space-y-6">
+    <div class="space-y-6 rounded-xl border border-border/70 p-6">
         <Heading
             variant="small"
             :title="$t('pages.profile_settings.heading_title')"
@@ -142,43 +138,11 @@ function onAvatarChange(event: Event) {
                 <InputError class="mt-2" :message="errors.username" />
             </div>
 
-            <div class="grid gap-2">
-                <Label for="email">{{ $t('forms.email_address') }}</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    name="email"
-                    :default-value="user.email"
-                    required
-                    autocomplete="username"
-                    :placeholder="$t('forms.email_address')"
-                />
-                <InputError class="mt-2" :message="errors.email" />
-            </div>
-
-            <div v-if="mustVerifyEmail && !user.email_verified_at">
-                <p class="-mt-4 text-sm text-muted-foreground">
-                    {{ $t('pages.profile_settings.unverified') }}
-                    <Link
-                        :href="send()"
-                        as="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                    >
-                        {{ $t('pages.profile_settings.resend_verification') }}
-                    </Link>
-                </p>
-
-                <div
-                    v-if="status === 'verification-link-sent'"
-                    class="mt-2 text-sm font-medium text-green-600"
-                >
-                    {{ $t('pages.profile_settings.verification_sent') }}
-                </div>
-            </div>
-
             <div class="flex items-center gap-4">
-                <SaveButton :processing="processing" :recently-successful="recentlySuccessful" />
+                <SaveButton
+                    :processing="processing"
+                    :recently-successful="recentlySuccessful"
+                />
             </div>
         </Form>
     </div>

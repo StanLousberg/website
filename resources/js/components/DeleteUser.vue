@@ -22,7 +22,7 @@ const passwordInput = useTemplateRef('passwordInput');
 
 <template>
     <div
-        class="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10"
+        class="space-y-4 rounded-2xl border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10"
     >
         <div class="space-y-1.5">
             <p class="font-medium text-red-700 dark:text-red-200">
