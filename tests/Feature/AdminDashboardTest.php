@@ -271,7 +271,7 @@ class AdminDashboardTest extends TestCase
                 ->where('auth.can.accessAdmin', true)
                 ->has('users.data', 2)
                 ->where('users.data.0.id', $admin->id)
-                ->where('users.data.0.name', 'Admin User')
+                ->where('users.data.0.displayName', 'Admin User')
                 ->where('users.data.0.email', 'admin@example.com')
                 ->where('users.data.0.role', 'admin')
                 ->where('users.data.0.roleKey', 'admin')
@@ -279,7 +279,7 @@ class AdminDashboardTest extends TestCase
                 ->where('users.data.0.lastSeenState', 'recent')
                 ->where('users.data.0.twoFactorEnabled', true)
                 ->where('users.data.1.id', $member->id)
-                ->where('users.data.1.name', 'Member User')
+                ->where('users.data.1.displayName', 'Member User')
                 ->where('users.data.1.email', 'member@example.com')
                 ->where('users.data.1.role', 'gebruiker')
                 ->where('users.data.1.roleKey', 'gebruiker')
@@ -306,7 +306,7 @@ class AdminDashboardTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->has('users.data', 1)
-                ->where('users.data.0.name', 'John Doe')
+                ->where('users.data.0.displayName', 'John Doe')
                 ->where('filters.search', 'John')
             );
     }
@@ -411,7 +411,9 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [
-                'name' => 'New User',
+                'first_name' => 'New',
+                'last_name' => 'User',
+                'username' => 'new-user',
                 'email' => 'newuser@example.com',
                 'role' => 'gebruiker',
                 'password' => $this->validPassword(),
@@ -421,6 +423,9 @@ class AdminDashboardTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'name' => 'New User',
+            'first_name' => 'New',
+            'last_name' => 'User',
+            'username' => 'new-user',
             'email' => 'newuser@example.com',
         ]);
     }
@@ -434,7 +439,9 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [
-                'name' => 'New Admin',
+                'first_name' => 'New',
+                'last_name' => 'Admin',
+                'username' => 'new-admin',
                 'email' => 'newadmin@example.com',
                 'role' => 'admin',
                 'password' => $this->validPassword(),
@@ -457,7 +464,9 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [
-                'name' => 'Duplicate',
+                'first_name' => 'Duplicate',
+                'last_name' => 'User',
+                'username' => 'duplicate-user',
                 'email' => 'taken@example.com',
                 'role' => 'gebruiker',
                 'password' => $this->validPassword(),
@@ -498,7 +507,7 @@ class AdminDashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/users/Show')
                 ->where('user.id', $member->id)
-                ->where('user.name', 'Detail User')
+                ->where('user.displayName', 'Detail User')
                 ->where('user.email', 'detail@example.com')
                 ->where('user.role', 'gebruiker')
                 ->where('user.roleKey', 'gebruiker')
@@ -523,7 +532,9 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('admin.users.update', $member), [
-                'name' => 'Updated User',
+                'first_name' => 'Updated',
+                'last_name' => 'User',
+                'username' => 'updated-user',
                 'email' => 'updated@example.com',
                 'role' => 'editor',
                 'password' => $this->updatedValidPassword(),
@@ -560,7 +571,9 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('admin.users.update', $member), [
-                'name' => $member->name,
+                'first_name' => $member->first_name,
+                'last_name' => $member->last_name,
+                'username' => $member->username,
                 'email' => $member->email,
                 'role' => 'gebruiker',
                 'password' => $this->updatedValidPassword(),
@@ -593,7 +606,9 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('admin.users.update', $member), [
-                'name' => $member->name,
+                'first_name' => $member->first_name,
+                'last_name' => $member->last_name,
+                'username' => $member->username,
                 'email' => $member->email,
                 'role' => 'gebruiker',
             ])

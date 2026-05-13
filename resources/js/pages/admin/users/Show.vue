@@ -89,7 +89,7 @@ watchEffect(() => {
     <div class="flex flex-1 flex-col gap-4 p-4">
         <div class="flex flex-col gap-3">
             <div>
-                <BackButton :href="adminUsers()">
+                <BackButton :href="adminUsers.url()">
                     {{ $t('pages.admin_user.back_to_overview') }}
                 </BackButton>
             </div>

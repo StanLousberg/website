@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronsUpDown } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import CookieConsentOverlay from '@/components/CookieConsentOverlay.vue';
 import LanguagePickerModal from '@/components/LanguagePickerModal.vue';
 import SocialIcon from '@/components/SocialIcon.vue';
-import UserInfo from '@/components/UserInfo.vue';
-import UserMenuContent from '@/components/UserMenuContent.vue';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import UserInfo from '@/components/UserInfo.vue';
+import UserMenuContent from '@/components/UserMenuContent.vue';
 import { home, login, privacyPolicy, register, termsOfService } from '@/routes';
 import type { Auth } from '@/types';
 

@@ -41,6 +41,7 @@ const avatarPreview = ref<string | null>(null);
 
 function onAvatarChange(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
+
     if (file) {
         avatarPreview.value = URL.createObjectURL(file);
     }
@@ -104,7 +105,7 @@ function onAvatarChange(event: Event) {
                         id="first_name"
                         class="mt-1 block w-full"
                         name="first_name"
-                        :default-value="user.first_name"
+                        :default-value="user.first_name ?? ''"
                         required
                         autocomplete="given-name"
                         :placeholder="$t('forms.first_name')"
@@ -118,7 +119,7 @@ function onAvatarChange(event: Event) {
                         id="last_name"
                         class="mt-1 block w-full"
                         name="last_name"
-                        :default-value="user.last_name"
+                        :default-value="user.last_name ?? ''"
                         required
                         autocomplete="family-name"
                         :placeholder="$t('forms.last_name')"
@@ -133,7 +134,7 @@ function onAvatarChange(event: Event) {
                     id="username"
                     class="mt-1 block w-full"
                     name="username"
-                    :default-value="user.username"
+                    :default-value="user.username ?? ''"
                     required
                     autocomplete="username"
                     :placeholder="$t('forms.username_placeholder')"
