@@ -159,6 +159,7 @@ class AdminEmailsController extends Controller
 
         return [
             'app_name' => config('app.name'),
+            'first_name' => $user->first_name ?: $user->display_name,
             'name' => $user->display_name,
             'recipient_name' => $user->display_name,
             'user_name' => 'Voorbeeld Gebruiker',

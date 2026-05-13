@@ -27,7 +27,7 @@ class TemplatedEmailService
         Mail::to($recipient->email)->send(new TemplatedMail(
             $template,
             $recipient->preferredLocale(),
-            $this->normalizeVariables($variables),
+            $this->normalizeVariables($recipient, $variables),
         ));
 
         return true;
@@ -37,9 +37,14 @@ class TemplatedEmailService
      * @param  array<string, string|null>  $variables
      * @return array<string, string>
      */
-    private function normalizeVariables(array $variables): array
+    private function normalizeVariables(User $recipient, array $variables): array
     {
-        return collect($variables)
+        return collect([
+            'first_name' => $recipient->first_name ?: $recipient->display_name,
+            'name' => $recipient->display_name,
+            'recipient_name' => $recipient->display_name,
+            ...$variables,
+        ])
             ->map(static fn (?string $value): string => (string) $value)
             ->all();
     }

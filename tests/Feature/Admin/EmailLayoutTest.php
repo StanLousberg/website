@@ -7,6 +7,7 @@ use App\Models\EmailLayout;
 use App\Models\EmailTemplate;
 use App\Models\User;
 use Database\Seeders\EmailLayoutSeeder;
+use Database\Seeders\EmailTemplateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -157,12 +158,25 @@ class EmailLayoutTest extends TestCase
         });
     }
 
-    public function test_default_email_layout_does_not_add_a_greeting(): void
+    public function test_default_email_layout_adds_the_shared_greeting(): void
     {
         $this->seed(EmailLayoutSeeder::class);
 
-        $this->assertStringNotContainsString('Hallo {name}', (string) EmailLayout::where('locale', 'nl')->value('header_html'));
-        $this->assertStringNotContainsString('Hello {name}', (string) EmailLayout::where('locale', 'en')->value('header_html'));
+        $this->assertStringContainsString('Hallo {first_name}', (string) EmailLayout::where('locale', 'nl')->value('header_html'));
+        $this->assertStringContainsString('Hello {first_name}', (string) EmailLayout::where('locale', 'en')->value('header_html'));
+    }
+
+    public function test_seeded_email_templates_do_not_include_their_own_greeting(): void
+    {
+        $this->seed(EmailTemplateSeeder::class);
+
+        $this->assertFalse(EmailTemplate::query()
+            ->whereHas('translations', fn ($query) => $query
+                ->whereLike('html', '%Hallo {user_name}%')
+                ->orWhereLike('html', '%Hi {user_name}%')
+                ->orWhereLike('html', '%Hallo {recipient_name}%')
+                ->orWhereLike('html', '%Hi {recipient_name}%'))
+            ->exists());
     }
 
     public function test_non_admin_cannot_save_email_layout(): void
@@ -185,7 +199,7 @@ class EmailLayoutTest extends TestCase
         $admin = $this->makeAdmin();
         EmailLayout::create([
             'locale' => 'nl',
-            'header_html' => '<p>Header</p>',
+            'header_html' => '<p>Header</p><p>Hallo {first_name},</p>',
             'footer_html' => '<p>Footer</p>',
         ]);
 
@@ -197,6 +211,7 @@ class EmailLayoutTest extends TestCase
         Mail::assertSent(EmailTemplateTestMail::class, function (EmailTemplateTestMail $mail) use ($admin) {
             return $mail->hasTo($admin->email)
                 && str_contains($mail->htmlContent, '<p>Header</p>')
+                && str_contains($mail->htmlContent, '<p>Hallo '.$admin->first_name.',</p>')
                 && str_contains($mail->htmlContent, '<p>Footer</p>');
         });
     }

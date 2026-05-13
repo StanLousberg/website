@@ -62,6 +62,9 @@ class EmailLayoutSeeder extends Seeder
         $contentOpen = '<tr>'
             .'<td bgcolor="#ffffff" style="background-color:#ffffff;padding:36px 40px 0;'.$font.'">';
 
+        $greetingNl = '<p style="margin:0;padding:0 0 20px 0;font-size:15px;line-height:1.7;color:#3f3f46;">Hallo {first_name},</p>';
+        $greetingEn = '<p style="margin:0;padding:0 0 20px 0;font-size:15px;line-height:1.7;color:#3f3f46;">Hello {first_name},</p>';
+
         $contentClose = '</td></tr>';
 
         // Sign-off blocks — use padding instead of margin for spacing, border-top as visual separator
@@ -100,11 +103,11 @@ class EmailLayoutSeeder extends Seeder
 
         return [
             'nl' => [
-                'header' => $outerOpen.$logoRow.$dividerRow.$contentOpen,
+                'header' => $outerOpen.$logoRow.$dividerRow.$contentOpen.$greetingNl,
                 'footer' => $signOffNl.$contentClose.$outerFooterNl.$outerClose,
             ],
             'en' => [
-                'header' => $outerOpen.$logoRow.$dividerRow.$contentOpen,
+                'header' => $outerOpen.$logoRow.$dividerRow.$contentOpen.$greetingEn,
                 'footer' => $signOffEn.$contentClose.$outerFooterEn.$outerClose,
             ],
         ];

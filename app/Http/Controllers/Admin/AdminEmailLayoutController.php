@@ -58,7 +58,7 @@ class AdminEmailLayoutController extends Controller
         $layout = EmailLayout::forLocale($locale);
 
         $placeholderBody = $this->testEmailBody($locale);
-        $fullHtml = $layout ? $layout->wrap($placeholderBody) : $placeholderBody;
+        $fullHtml = $layout ? $this->replaceVariables($layout->wrap($placeholderBody), $request) : $placeholderBody;
 
         $subject = $locale === 'nl'
             ? 'E-mail layout voorbeeld'
@@ -84,5 +84,16 @@ class AdminEmailLayoutController extends Controller
             .'<p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#3f3f46;">The header and footer around this block are automatically added to every email template sent through <strong>'.$appName.'</strong>.</p>'
             .'<table cellpadding="0" cellspacing="0" border="0" style="margin-bottom:24px;"><tr><td style="background-color:#18181b;border-radius:6px;padding:12px 24px;"><span style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">Example button</span></td></tr></table>'
             .'<p style="margin:0;font-size:13px;line-height:1.6;color:#a1a1aa;">This is an automatically generated test email. You can safely ignore this message.</p>';
+    }
+
+    private function replaceVariables(string $content, Request $request): string
+    {
+        $user = $request->user();
+
+        return str_replace(
+            ['{first_name}', '{name}', '{recipient_name}'],
+            [e($user->first_name ?: $user->display_name), e($user->display_name), e($user->display_name)],
+            $content,
+        );
     }
 }

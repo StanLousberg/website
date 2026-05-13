@@ -177,13 +177,13 @@ class EmailTemplateUpdateTest extends TestCase
         $this->actingAs($admin)
             ->postJson(route('admin.emails.send-test', $template), [
                 'subject' => 'Voor {user_name}',
-                'html' => '<p>Hallo {user_name}, neem contact op via {support_email}.</p>',
+                'html' => '<p>Neem contact op met {user_name} via {support_email}.</p>',
             ])
             ->assertOk();
 
         Mail::assertSent(EmailTemplateTestMail::class, function (EmailTemplateTestMail $mail): bool {
             return $mail->emailSubject === 'Voor Voorbeeld Gebruiker'
-                && str_contains($mail->htmlContent, 'Hallo Voorbeeld Gebruiker')
+                && str_contains($mail->htmlContent, 'Neem contact op met Voorbeeld Gebruiker')
                 && ! str_contains($mail->htmlContent, '{user_name}');
         });
     }

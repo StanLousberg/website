@@ -57,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
 
             return (new TemplatedMail($template, $notifiable->preferredLocale(), [
                 'url' => $url,
+                'first_name' => $notifiable->first_name ?: $notifiable->display_name,
                 'name' => $notifiable->display_name,
                 'user_name' => $notifiable->display_name,
             ]))
@@ -75,6 +76,7 @@ class AppServiceProvider extends ServiceProvider
 
             return (new TemplatedMail($template, $notifiable->preferredLocale(), [
                 'url' => $url,
+                'first_name' => $notifiable->first_name ?: $notifiable->display_name,
                 'name' => $notifiable->display_name,
                 'user_name' => $notifiable->display_name,
             ]))

@@ -43,7 +43,7 @@ This project has domain-specific skills available. You MUST activate the relevan
 - Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
 - Check for existing components to reuse before writing a new one.
 - Do not prefix displayed usernames with `@`. Show the username value exactly as stored.
-- Email layouts already wrap every template with the shared header and footer. Do not add a greeting to the layout; each email template owns its own greeting so messages do not start with a duplicate "Hello/Hallo".
+- Email layouts already wrap every template with the shared header, greeting, and footer. Do not add a greeting to individual email templates; the shared layout owns "Hello/Hallo {first_name}" so messages do not start with duplicate greetings.
 
 ### Translations and copy
 
