@@ -34,7 +34,7 @@ enum AdminNotificationEvent
         return match ($this) {
             self::UserRegistered => 'Nieuwe gebruiker',
             self::UserSuspended => 'Gebruiker geblokkeerd',
-            self::UserUnsuspended => 'Gebruiker gedeblokkeerd',
+            self::UserUnsuspended => 'Blokkade opgeheven',
             self::UserPasswordChanged => 'Wachtwoord gewijzigd',
             self::UserTwoFactorReset => '2FA gereset',
             self::UserDeleted => 'Gebruiker verwijderd',
@@ -49,7 +49,7 @@ enum AdminNotificationEvent
         return match ($this) {
             self::UserRegistered => 'Wanneer een nieuwe gebruiker zich registreert.',
             self::UserSuspended => 'Wanneer een account door een admin wordt geblokkeerd.',
-            self::UserUnsuspended => 'Wanneer een account opnieuw wordt vrijgegeven.',
+            self::UserUnsuspended => 'Wanneer de blokkade van een account wordt opgeheven.',
             self::UserPasswordChanged => 'Wanneer een admin het wachtwoord van een gebruiker wijzigt.',
             self::UserTwoFactorReset => 'Wanneer een admin 2FA voor een gebruiker uitschakelt.',
             self::UserDeleted => 'Wanneer een gebruikersaccount wordt verwijderd.',
@@ -64,7 +64,7 @@ enum AdminNotificationEvent
         return match ($this) {
             self::UserRegistered => 'Nieuwe gebruikers',
             self::UserSuspended, self::UserUnsuspended, self::UserDeleted => 'Accountstatus',
-            self::UserPasswordChanged, self::UserTwoFactorReset, self::UserEmailChanged => 'Security',
+            self::UserPasswordChanged, self::UserTwoFactorReset, self::UserEmailChanged => 'Beveiliging',
             self::AdminRoleAssigned, self::AdminRoleRemoved => 'Rollen/rechten',
         };
     }

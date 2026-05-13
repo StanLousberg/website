@@ -125,7 +125,7 @@ class EmailNotificationEventService
         return match ($event) {
             AdminNotificationEvent::UserRegistered => "{$user} heeft zich geregistreerd.",
             AdminNotificationEvent::UserSuspended => "{$user} is geblokkeerd door {$admin}.",
-            AdminNotificationEvent::UserUnsuspended => "{$user} is gedeblokkeerd door {$admin}.",
+            AdminNotificationEvent::UserUnsuspended => "De blokkade van {$user} is opgeheven door {$admin}.",
             AdminNotificationEvent::UserPasswordChanged => "Het wachtwoord van {$user} is gewijzigd door {$admin}.",
             AdminNotificationEvent::UserTwoFactorReset => "2FA voor {$user} is gereset door {$admin}.",
             AdminNotificationEvent::UserDeleted => "{$user} is verwijderd door {$admin}.",

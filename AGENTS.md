@@ -45,6 +45,14 @@ This project has domain-specific skills available. You MUST activate the relevan
 - Do not prefix displayed usernames with `@`. Show the username value exactly as stored.
 - Email layouts already wrap every template with the shared header and footer. Do not add a greeting to the layout; each email template owns its own greeting so messages do not start with a duplicate "Hello/Hallo".
 
+### Translations and copy
+
+When adding or changing translations, keep all locale files key-compatible.
+
+Write natural, idiomatic copy for each language instead of literal English translations. For Dutch, avoid hybrid or unnatural terms such as `gesuspend`, `suspenden`, and `unsuspenden`; use natural software wording such as `geblokkeerd`, `gebruiker blokkeren`, and `blokkade opheffen`.
+
+Keep terminology consistent across UI, e-mails, notifications, validation messages, and admin pages. When adding future languages, translate meaning and context rather than word-for-word labels.
+
 ## Verification Scripts
 
 - Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.

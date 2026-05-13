@@ -84,7 +84,7 @@ class EmailLayoutSeeder extends Seeder
             .'<td bgcolor="#f9fafb" align="center" style="background-color:#f9fafb;padding:20px 40px;border-top:1px solid #e4e4e7;">'
             .'<p style="margin:0;padding:0;'.$font.'font-size:12px;line-height:1.6;color:#71717a;text-align:center;">'
             .'&copy; '.$year.' '.$appName.'. Alle rechten voorbehouden.<br>'
-            .'U ontvangt deze e-mail omdat u een account heeft bij '.$appName.'.'
+            .'Je ontvangt deze e-mail omdat je een account hebt bij '.$appName.'.'
             .'</p>'
             .'</td></tr>';
 
